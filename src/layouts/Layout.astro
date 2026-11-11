@@ -1,0 +1,166 @@
+---
+import '../styles/global.css';
+import Mark from '../components/Mark.astro';
+import Icon from '../components/Icon.astro';
+import LeadDialog from '../components/LeadDialog.astro';
+import { site, nav, SITE_URL, PREVIEW } from '../data/site';
+import { zones, zoneHref } from '../data/zones';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  jsonld?: Record<string, unknown>[];
+  crumbs?: { name: string; href: string }[];
+}
+const { title, description, image = '/og.jpg', jsonld = [], crumbs = [] } = Astro.props;
+const path = Astro.url.pathname;
+const canonical = SITE_URL + path;
+const fullTitle = path === '/' || `${title} | River Club`.length > 62 ? title : `${title} | River Club`;
+const isCurrent = (href: string) => path.startsWith(href);
+const year = new Date().getFullYear();
+
+// schema.org: клуб. Только факты из src/data/site.ts
+const club = {
+  '@context': 'https://schema.org',
+  '@type': ['HealthClub', 'SportsActivityLocation'],
+  '@id': SITE_URL + '/#club',
+  name: site.fullName,
+  alternateName: 'River Club',
+  description: site.tagline,
+  url: SITE_URL + '/',
+  image: SITE_URL + '/og.jpg',
+  logo: SITE_URL + '/media/river-logo.svg',
+  telephone: site.phone.href.replace('tel:', ''),
+  email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'ул. Советская, 1 к4', addressLocality: site.address.locality, addressRegion: site.address.region, postalCode: site.address.postalCode, addressCountry: 'RU' },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '06:30', closes: '23:00' }],
+  amenityFeature: ['Закрытый бассейн', 'Открытый бассейн', 'Соляная сауна', 'Парковка', 'Детский клуб'].map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
+  sameAs: [site.socials.vk],
+};
+const crumbLd = crumbs.length
+  ? [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ name: 'Главная', href: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.href })) }]
+  : [];
+const ld = [club, ...crumbLd, ...jsonld];
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {PREVIEW && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="River Club" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={SITE_URL + image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#072d2e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+    <link rel="preload" href="/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {ld.map((x) => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="hdr" data-hdr>
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="River Club, на главную"><Mark /><b>RIVER CLUB</b></a>
+        <nav class="nav" aria-label="Основное меню">
+          {nav.map((n) => <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+        <a class="hdr-tel" href={site.phone.href} data-goal="phone_click">{site.phone.display}</a>
+        <button class="btn" type="button" data-lead="header">Записаться</button>
+        <button class="burger" type="button" data-menu-open aria-label="Открыть меню" aria-controls="menu" aria-expanded="false"><span></span></button>
+      </div>
+    </header>
+
+    <div class="menu" id="menu" data-menu aria-hidden="true">
+      <div class="menu-top">
+        <a class="brand" href="/"><Mark /><b>RIVER CLUB</b></a>
+        <button class="menu-close" type="button" data-menu-close aria-label="Закрыть меню">×</button>
+      </div>
+      <nav aria-label="Меню">
+        <a href="/">Главная</a>
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+      <div class="menu-foot">
+        <a href={site.phone.href} data-goal="phone_click">{site.phone.display}</a>
+        <span class="muted">{site.address.street} · {site.hours.days.toLowerCase()} {site.hours.time}</span>
+        <button class="btn" type="button" data-lead="menu">Записаться в клуб</button>
+      </div>
+    </div>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="ftr">
+      <div class="wrap">
+        <div class="ftr-top">
+          <div>
+            <h4>Связаться</h4>
+            <a class="ftr-tel" href={site.phone.href} data-goal="phone_click">{site.phone.display}</a>
+            <p class="muted" style="margin-top:14px">{site.address.full}<br />{site.hours.days} {site.hours.time}, {site.hours.note}</p>
+            <ul style="margin-top:18px">
+              <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Клуб</h4>
+            <ul>
+              {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+            </ul>
+          </div>
+          <div>
+            <h4>Зоны</h4>
+            <ul>
+              {zones.map((z) => <li><a href={zoneHref(z)}>{z.title}</a></li>)}
+            </ul>
+          </div>
+          <div>
+            <h4>Мы на связи</h4>
+            <ul>
+              <li><a href={site.whatsapp} target="_blank" rel="noopener" data-goal="wa_click">WhatsApp</a></li>
+              <li><a href={site.socials.vk} target="_blank" rel="noopener">ВКонтакте</a></li>
+              <li><a href={site.app.appStore} target="_blank" rel="noopener">App Store</a></li>
+              <li><a href={site.app.googlePlay} target="_blank" rel="noopener">Google Play</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="ftr-word" aria-hidden="true"><b>River</b> Club</p>
+        <div class="ftr-bottom">
+          <div class="ftr-legal">
+            <span>© {year} {site.legal.name} · ИНН {site.legal.inn} · ОГРН {site.legal.ogrn}</span>
+            <a href="/policy/">Политика конфиденциальности</a>
+          </div>
+          <a class="tipa-credit" href="https://tipa.uz/ru" target="_blank" rel="nofollow noopener noreferrer" aria-label="Сайт разработан агентством TIPA"><span>Сделано</span><img src="/media/tipa-agency-animated.svg" alt="TIPA" width="64" height="42" loading="lazy" /></a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="mbar" data-mbar>
+      <a class="ic" href={site.phone.href} aria-label="Позвонить" data-goal="phone_click"><Icon name="phone" /></a>
+      <a class="ic" href={site.whatsapp} target="_blank" rel="noopener" aria-label="Написать в WhatsApp" data-goal="wa_click"><Icon name="wa" /></a>
+      <button class="btn" type="button" data-lead="mbar">Записаться</button>
+    </div>
+
+    <div class="cookie" data-cookie role="region" aria-label="Уведомление о cookie">
+      <span>Сайт использует cookie, чтобы работать удобнее. <a href="/policy/">Подробнее</a></span>
+      <button type="button" data-cookie-ok>Хорошо</button>
+    </div>
+
+    <LeadDialog />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>

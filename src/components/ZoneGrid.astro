@@ -1,0 +1,18 @@
+---
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { zones, zoneHref } from '../data/zones';
+const sizes = ['(min-width:1000px) 58vw, 100vw', '(min-width:1000px) 42vw, 100vw', '(min-width:1000px) 42vw, 100vw', '(min-width:1000px) 33vw, 100vw', '(min-width:1000px) 33vw, 100vw', '(min-width:1000px) 33vw, 100vw', '(min-width:1000px) 42vw, 100vw', '(min-width:1000px) 58vw, 100vw'];
+---
+<div class="zgrid">
+  {zones.map((z, i) => (
+    <a class="zcard" href={zoneHref(z)} data-rise style={`--d:${i % 3}`}>
+      <div class="ph" data-drift><Photo src={z.photo} alt={z.alt} sizes={sizes[i]} widths={[480, 800, 1200]} /></div>
+      <span class="num">{z.num}</span>
+      <div class="zcard-in">
+        <div><h3>{z.title}</h3><p>{z.short}</p></div>
+        <span class="go"><Icon name="arrow" /></span>
+      </div>
+    </a>
+  ))}
+</div>

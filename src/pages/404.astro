@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { zones, zoneHref } from '../data/zones';
+---
+<Layout title="Страница не найдена" description="Такой страницы нет на сайте River Club.">
+  <section class="phero" style="min-height:80svh">
+    <div class="wrap">
+      <p class="display thin" style="color:var(--aqua)">404</p>
+      <h1 style="margin-top:24px">Здесь ничего нет</h1>
+      <p class="lead" style="margin-top:22px">Возможно, страницу перенесли. Начните с главной или выберите зону клуба.</p>
+      <div class="other-zones" style="margin-top:36px"><a href="/">На главную</a>{zones.map((z) => <a href={zoneHref(z)}>{z.title}</a>)}</div>
+    </div>
+  </section>
+</Layout>

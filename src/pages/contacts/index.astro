@@ -1,0 +1,30 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import MapBlock from '../../components/MapBlock.astro';
+import Final from '../../components/Final.astro';
+import { site } from '../../data/site';
+const crumbs = [{ name: 'Контакты', href: '/contacts/' }];
+---
+<Layout title="Контакты: адрес, телефон, часы работы" description={`River Club: ${site.address.full}. Телефон ${site.phone.display}. Ежедневно ${site.hours.time}, без выходных. Выделенная парковка.`} crumbs={crumbs}>
+  <PageHero title="Контакты" lead="Клуб в парковой зоне на Советской. Рядом выделенная парковка." crumbs={crumbs} />
+  <section class="sec paper">
+    <div class="wrap contact-grid">
+      <div class="rows">
+        <div class="row"><span class="k">Телефон</span><a class="v" href={site.phone.href} style="text-decoration:none" data-goal="phone_click">{site.phone.display}</a></div>
+        <div class="row"><span class="k">WhatsApp</span><a class="v" href={site.whatsapp} target="_blank" rel="noopener" style="text-decoration:none" data-goal="wa_click">Написать</a></div>
+        <div class="row"><span class="k">Адрес</span><span class="v">{site.address.full}</span></div>
+        <div class="row"><span class="k">Часы</span><span class="v">{site.hours.days} {site.hours.time}, {site.hours.note}</span></div>
+        <div class="row"><span class="k">Почта</span><a class="v" href={`mailto:${site.email}`} style="text-decoration:none">{site.email}</a></div>
+        <div class="row"><span class="k">ВКонтакте</span><a class="v" href={site.socials.vk} target="_blank" rel="noopener" style="text-decoration:none">riverclubkhv</a></div>
+      </div>
+      <div style="min-height:480px"><MapBlock /></div>
+    </div>
+  </section>
+  <section class="sec-tight paper-2">
+    <div class="wrap rows">
+      <div class="row"><span class="k">Реквизиты</span><span class="v" style="font-size:clamp(17px,1.4vw,20px);letter-spacing:-0.01em;font-weight:500;line-height:1.6">{site.legal.name}<br />ИНН {site.legal.inn} · КПП {site.legal.kpp} · ОГРН {site.legal.ogrn}<br />{site.legal.address}</span></div>
+    </div>
+  </section>
+  <Final />
+</Layout>

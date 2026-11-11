@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import raw from '../../data/policy.txt?raw';
+// Текст политики перенесён без изменений со старой страницы /police (ООО «Спортинвест»). Ссылку в п. 12.3 юрист обновит на /policy/.
+const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
+const crumbs = [{ name: 'Политика конфиденциальности', href: '/policy/' }];
+const isHead = (l: string) => /^\d+\.\s/.test(l) && l.length < 90;
+---
+<Layout title="Политика обработки персональных данных" description="Политика ООО «Спортинвест» (River Club) в отношении обработки персональных данных посетителей сайта fcriverclub.ru." crumbs={crumbs}>
+  <PageHero title="Политика конфиденциальности" crumbs={crumbs} />
+  <section class="sec paper">
+    <div class="wrap prose">
+      {lines.map((l) => (isHead(l) ? <h2>{l}</h2> : <p>{l}</p>))}
+    </div>
+  </section>
+</Layout>

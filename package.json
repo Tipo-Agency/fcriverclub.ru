@@ -1,0 +1,15 @@
+{
+  "name": "fcriverclub",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20.9.0" },
+  "scripts": {
+    "dev": "astro dev --port 8831",
+    "build": "astro build",
+    "serve": "node scripts/serve.mjs",
+    "shots": "node scripts/shots.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.18.2"
+  }
+}

@@ -1,0 +1,9 @@
+---
+// Знак River Club: шестигранник из линий (вектор с fcriverclub.ru), цвет берёт от текста
+import { markPaths } from '../data/logo';
+interface Props { class?: string; title?: string }
+const { class: cls, title } = Astro.props;
+---
+<svg class={cls} viewBox="104 0 302 347" fill="currentColor" role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} aria-label={title}>
+  {markPaths.map((d) => <path d={d} />)}
+</svg>

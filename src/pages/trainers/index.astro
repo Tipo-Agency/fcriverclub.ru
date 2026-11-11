@@ -1,0 +1,73 @@
+---
+// Тренеры: данные и фото из прежней версии сайта (репозиторий Tipo-Agency/fcriverclub.ru, constants/trainersData.ts).
+// На живом сайте на Тильде тренеров нет: актуальность состава подтвердить у клуба (docs/launch-checklist.md).
+import type { ImageMetadata } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import Mark from '../../components/Mark.astro';
+import Final from '../../components/Final.astro';
+import cats from '../../data/trainers.json';
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/trainers/*.jpg', { eager: true });
+const photo = (id: string | null) => (id ? photos[`../../assets/trainers/${id}.jpg`]?.default : undefined);
+// Один тренер может быть в двух командах: показываем карточку один раз, с обеими командами в фильтре
+const people = new Map<string, any>();
+for (const c of cats) for (const t of c.trainers) {
+  const p = people.get(t.name);
+  if (p) { p.cats.push(c.id); if (!p.photo && t.photo) p.photo = t.photo; }
+  else people.set(t.name, { ...t, cats: [c.id] });
+}
+const list = [...people.values()];
+const total = list.length;
+const crumbs = [{ name: 'Тренеры', href: '/trainers/' }];
+---
+<Layout title="Тренеры River Club: бассейн, зал, групповые, детский клуб" description={`${total} тренеров River Club в Хабаровске: плавание, тренажёрный зал, групповые программы и детский клуб. Образование, регалии и специализация.`} crumbs={crumbs}>
+  <PageHero title="Тренеры" lead="Команда бассейна, тренажёрного зала, групповых программ и детского клуба. Нажмите на тренера, чтобы прочитать о специализации." crumbs={crumbs} />
+  <section class="sec paper">
+    <div class="wrap" data-filter>
+      <div class="filters" role="group" aria-label="Фильтр тренеров">
+        <button type="button" data-f="all" aria-pressed="true">Все · {total}</button>
+        {cats.map((c) => <button type="button" data-f={c.id} aria-pressed="false">{c.title.replace('Тренеры ', '').replace(/^./, (s) => s.toUpperCase())}</button>)}
+      </div>
+      <div class="tgrid">
+        {list.map((t) => (
+          <details class="tcard" data-groups={t.cats.join('|')} id={t.id}>
+            <summary>
+              <div class="tph">
+                {photo(t.photo) ? <Photo src={photo(t.photo)!} alt={t.name} sizes="(min-width:1000px) 25vw, 50vw" widths={[320, 480, 720]} /> : <span class="tph-empty"><Mark /></span>}
+              </div>
+              <b>{t.name}</b>
+              <span>{t.role}</span>
+            </summary>
+            <div class="tmore">
+              {t.specialization && <p>{t.specialization}</p>}
+              {t.credentials && <p><strong>Регалии.</strong> {t.credentials}</p>}
+              {t.education && <p><strong>Образование.</strong> {t.education}</p>}
+              <button class="btn btn-dark" type="button" data-lead={`trainer-${t.id}`} data-title={`Тренировка: ${t.name.split(' ').slice(0, 2).join(' ')}`}>Записаться</button>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Final title="Персональная тренировка" text="Оставьте заявку: менеджер подберёт тренера под вашу цель и удобное время." goal="Персональная тренировка" />
+</Layout>
+<style>
+  .tgrid { display: grid; gap: clamp(20px, 2vw, 28px) clamp(12px, 1.4vw, 20px); grid-template-columns: repeat(2, 1fr); align-items: start; }
+  @media (min-width: 800px) { .tgrid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1100px) { .tgrid { grid-template-columns: repeat(4, 1fr); } }
+  .tcard[hidden] { display: none; }
+  .tcard summary { list-style: none; cursor: pointer; display: grid; gap: 4px; }
+  .tcard summary::-webkit-details-marker { display: none; }
+  .tph { aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background: var(--paper-2); margin-bottom: 12px; }
+  .tph :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; transition: transform 0.9s var(--ease); }
+  .tcard:hover .tph :global(img) { transform: scale(1.04); }
+  .tph-empty { display: grid; place-items: center; height: 100%; color: var(--green); opacity: 0.35; }
+  .tph-empty :global(svg) { width: 34%; }
+  .tcard b { font-size: clamp(17px, 1.4vw, 21px); letter-spacing: -0.03em; line-height: 1.2; font-weight: 600; }
+  .tcard summary span { font-size: 14.5px; color: var(--ink-soft); font-weight: 600; }
+  .tmore { display: grid; gap: 10px; padding-top: 14px; font-size: 15px; color: var(--ink-soft); white-space: pre-line; }
+  .tmore strong { color: var(--ink); }
+  .tmore .btn { justify-self: start; min-height: 46px; }
+</style>

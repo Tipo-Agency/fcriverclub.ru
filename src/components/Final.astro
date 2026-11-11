@@ -1,0 +1,23 @@
+---
+import LeadForm from './LeadForm.astro';
+import { site } from '../data/site';
+interface Props { title?: string; text?: string; goal?: string }
+const { title = 'Индивидуальная презентация клуба', text = 'Узнайте обо всех возможностях River Club на месте: покажем бассейны, термы, залы и крышу, расскажем о клубных картах.', goal = 'Презентация клуба' } = Astro.props;
+---
+<section class="sec dark" aria-labelledby="final-h">
+  <div class="wrap final">
+    <div>
+      <span class="eyebrow" data-rise>Запись</span>
+      <h2 class="h2" id="final-h" style="margin-top:20px" data-rise>{title}</h2>
+      <p class="lead muted" style="margin-top:24px" data-rise>{text}</p>
+      <div class="rows" style="margin-top:40px" data-rise>
+        <div class="row"><span class="k">Телефон</span><a class="v" href={site.phone.href} style="text-decoration:none" data-goal="phone_click">{site.phone.display}</a></div>
+        <div class="row"><span class="k">Адрес</span><span class="v">{site.address.street}</span></div>
+        <div class="row"><span class="k">Часы</span><span class="v">{site.hours.days} {site.hours.time}</span></div>
+      </div>
+    </div>
+    <div data-rise>
+      <LeadForm id="final" block="final" goal={goal} title="Записаться" button="Записаться" />
+    </div>
+  </div>
+</section>

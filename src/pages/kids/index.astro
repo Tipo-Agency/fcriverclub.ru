@@ -1,0 +1,108 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import Marquee from '../../components/Marquee.astro';
+import { site } from '../../data/site';
+import programs from '../../data/kids-programs.json';
+import hero from '../../assets/photos/kids-pool-1.jpg';
+import k3 from '../../assets/photos/kids-pool-3.jpg';
+import k4 from '../../assets/photos/kids-pool-4.jpg';
+import k5 from '../../assets/photos/kids-pool-5.jpg';
+
+const groups = ['Тренировки от 5 лет', 'Тренировки от 8 лет', 'Тренировки от 13 лет', 'Водные программы', 'Секции'];
+const groupLabel: Record<string, string> = { 'Тренировки от 5 лет': 'От 5 лет', 'Тренировки от 8 лет': 'От 8 лет', 'Тренировки от 13 лет': 'От 13 лет', 'Водные программы': 'В бассейне', 'Секции': 'Секции' };
+const bday = ['Увлекательные конкурсы с супергероями', 'Весёлые танцы и шоу-программы', 'Яркие мастер-классы и фокусы', 'Сладкий стол с вкусными угощениями', 'Незабываемые водные баталии в бассейне', 'В подарок каждому имениннику — коронация'];
+const crumbs = [{ name: 'River Kids', href: '/kids/' }];
+const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Программы детского клуба River Kids', itemListElement: programs.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: `${p.title} (${p.age})` })) };
+---
+<Layout title="River Kids — детский клуб с двумя бассейнами" description="Детский клуб River Kids в Хабаровске: 44 программы от 5 лет — плавание, самбо, хореография, фитбол, танцы, тренировки для подростков. Дни рождения в клубе." crumbs={crumbs} jsonld={[ld]}>
+  <PageHero eyebrow="Детский клуб River Club" title="River Kids" lead="Детский клуб с двумя бассейнами: водные программы, боевые дисциплины, танцы и тренировки от 5 лет." crumbs={crumbs} photo={hero} alt="Мама с дочкой в детском бассейне River Kids">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px">
+      <button class="btn" type="button" data-lead="kids-hero" data-title="Записаться на первое занятие">Записаться на первое занятие<Icon name="arrow" class="arr" /></button>
+      <a class="btn btn-ghost" href={site.kidsSchedule} target="_blank" rel="noopener">Расписание</a>
+    </div>
+  </PageHero>
+
+  <section class="sec paper">
+    <div class="wrap">
+      <ul class="kids-dirs">
+        <li data-rise style="--d:0"><b>Водные программы</b><span>Два детских бассейна</span></li>
+        <li data-rise style="--d:1" class="aq"><b>Боевые дисциплины</b><span>Боевое самбо 5–12 лет</span></li>
+        <li data-rise style="--d:2"><b>Танцевальные направления</b><span>Хореография, ритмика, современные танцы</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec paper" style="padding-top:0" id="programs" aria-labelledby="prog-h">
+    <div class="wrap" data-filter>
+      <div class="sec-head split">
+        <div>
+          <span class="eyebrow">Направления</span>
+          <h2 class="h2" id="prog-h" style="margin-top:20px">{programs.length} программ</h2>
+        </div>
+        <p class="lead muted">Выберите возраст или формат. Нажмите на программу, чтобы прочитать описание.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Фильтр программ">
+        <button type="button" data-f="all" aria-pressed="true">Все</button>
+        {groups.map((g) => <button type="button" data-f={g} aria-pressed="false">{groupLabel[g]}</button>)}
+      </div>
+      <div class="programs">
+        {programs.map((p) => (
+          <details id={p.slug} data-groups={p.groups.join('|')}>
+            <summary><b>{p.title}</b><span>{p.age}</span></summary>
+            <p>{p.text}</p>
+          </details>
+        ))}
+      </div>
+      <a class="btn btn-dark" href={site.kidsSchedule} target="_blank" rel="noopener" style="margin-top:36px">Смотреть расписание<Icon name="arrow" class="arr" /></a>
+    </div>
+  </section>
+
+  <section class="kids-strip" aria-hidden="true">
+    {[k3, k4, k5].map((k) => <div data-drift><Photo src={k} alt="" sizes="(min-width:800px) 33vw, 100vw" widths={[480, 800]} /></div>)}
+  </section>
+
+  <section class="sec paper-2" aria-labelledby="bday-h">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div>
+          <span class="eyebrow">Праздник</span>
+          <h2 class="h2" id="bday-h" style="margin-top:20px">День рождения в River Kids</h2>
+        </div>
+        <div>
+          <p class="lead muted">Праздник с программой, бассейном и сладким столом.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
+            <button class="btn btn-dark" type="button" data-lead="kids-bday" data-title="Заявка на день рождения">Оставить заявку</button>
+            <a class="btn btn-ghost" href={site.birthdayTariffs} target="_blank" rel="noopener">Тарифы</a>
+          </div>
+        </div>
+      </div>
+      <ul class="bday">{bday.map((b, i) => <li data-rise style={`--d:${i % 3}`}><i>{String(i + 1).padStart(2, '0')}</i>{b}</li>)}</ul>
+    </div>
+  </section>
+
+  <Marquee items={['Акулята', 'Пираты', 'Free-дайверы', 'Боевое самбо', 'Ритмика', 'Фитбол', 'Fit Kid', 'Тик-Ток танцы', 'Школа моделей']} />
+
+  <section class="sec dark" aria-labelledby="kfinal-h">
+    <div class="wrap final">
+      <div>
+        <span class="eyebrow">Запись</span>
+        <h2 class="h2" id="kfinal-h" style="margin-top:20px">Запишитесь на первое занятие</h2>
+        <p class="lead muted" style="margin-top:24px">Оставьте заявку, и мы свяжемся с вами в ближайшее время. Подберём программу по возрасту и интересам.</p>
+      </div>
+      <LeadForm id="kids" block="kids" goal="River Kids" title="Первое занятие" button="Записать ребёнка" text="Перезвоним и подберём время." />
+    </div>
+  </section>
+</Layout>
+<style>
+  .kids-dirs li.aq { background: var(--aqua); color: var(--aqua-ink); }
+  .kids-dirs li.aq span { color: rgb(6 37 38 / 0.7); }
+  .kids-strip { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .kids-strip > div { aspect-ratio: 4 / 3; overflow: hidden; }
+  .kids-strip :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 800px) { .kids-strip { grid-template-columns: repeat(3, 1fr); } .kids-strip > div { aspect-ratio: 3 / 4; } }
+  @media (max-width: 799px) { .kids-strip > div:not(:first-child) { display: none; } }
+</style>

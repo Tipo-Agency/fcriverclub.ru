@@ -1,0 +1,14 @@
+---
+// Карта Яндекса грузится только по клику: не тормозит первый показ
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+const src = `https://yandex.ru/map-widget/v1/?text=${encodeURIComponent(site.mapQuery)}&z=16`;
+---
+<div class="mapbox" data-map={src}>
+  <div class="map-grid-lines"></div>
+  <button class="map-load" type="button">
+    <span class="pin"><Icon name="pin" /></span>
+    <b>{site.address.street}</b>
+    <span>Нажмите, чтобы загрузить карту</span>
+  </button>
+</div>

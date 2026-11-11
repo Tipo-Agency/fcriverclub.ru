@@ -1,0 +1,19 @@
+---
+import Photo from './Photo.astro';
+import type { ImageMetadata } from 'astro';
+interface Props { title: string; lead?: string; crumbs?: { name: string; href: string }[]; photo?: ImageMetadata; alt?: string; eyebrow?: string }
+const { title, lead, crumbs = [], photo, alt = '', eyebrow } = Astro.props;
+---
+<section class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a>
+      {crumbs.map((c, i) => (<><span aria-hidden="true">/</span>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}</>))}
+    </nav>
+    {eyebrow && <span class="eyebrow" style="margin-bottom:22px;display:inline-flex">{eyebrow}</span>}
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+    {photo && <div class="phero-media" data-drift><Photo src={photo} alt={alt} eager sizes="(min-width:1440px) 1360px, 100vw" widths={[640, 1000, 1400]} /></div>}
+  </div>
+</section>

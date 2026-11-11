@@ -1,0 +1,12 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ZoneGrid from '../../components/ZoneGrid.astro';
+import Final from '../../components/Final.astro';
+const crumbs = [{ name: 'Зоны клуба', href: '/zones/' }];
+---
+<Layout title="Зоны клуба: бассейны, термы, тренажёрный зал" description="Зоны River Club в Хабаровске: закрытый и открытый бассейны, термальный комплекс с соляной сауной, зал HOIST и Precor, сайкл, бойцовский клуб, йога и пилатес, крыша, River Kids." crumbs={crumbs}>
+  <PageHero title="Зоны клуба" lead="5 000 м² на трёх этажах фитнеса, вода и термы, детский клуб и крыша для загара." crumbs={crumbs} />
+  <section class="sec paper"><div class="wrap"><ZoneGrid /></div></section>
+  <Final />
+</Layout>

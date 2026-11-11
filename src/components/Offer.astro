@@ -1,0 +1,33 @@
+---
+// Предложение месяца со старого сайта. После даты окончания показывается нейтральный текст (без перевыпуска сайта).
+import LeadForm from './LeadForm.astro';
+import { offer } from '../data/site';
+interface Props { id?: string }
+const { id = 'offer' } = Astro.props;
+---
+<section class="sec green" id={id} aria-labelledby={`${id}-h`} data-until={offer.until}>
+  <div class="wrap offer">
+    <div>
+      <div data-live>
+        <span class="eyebrow" data-rise>Предложение месяца</span>
+        <p class="offer-big" aria-hidden="true" data-rise>+60</p>
+        <h2 class="h2" id={`${id}-h`} data-rise>дней фитнеса в подарок</h2>
+        <ul class="perks" data-rise>{offer.perks.map((p) => <li>{p}</li>)}</ul>
+        <div class="timer" data-rise>
+          <div class="cell"><b data-t="d">--</b><small>дней</small></div>
+          <div class="cell"><b data-t="h">--</b><small>часов</small></div>
+          <div class="cell"><b data-t="m">--</b><small>минут</small></div>
+          <p>{offer.untilText}</p>
+        </div>
+      </div>
+      <div data-over hidden>
+        <span class="eyebrow">Клубные карты</span>
+        <h2 class="h2" style="margin-top:20px">Персональное предложение</h2>
+        <p class="lead muted" style="margin-top:22px">Оставьте телефон: менеджер расскажет об актуальных условиях и подберёт клубную карту.</p>
+      </div>
+    </div>
+    <div data-rise>
+      <LeadForm id={`${id}-form`} block="offer" goal="Предложение месяца" title="Забронировать предложение" text="Оставьте заявку, и мы свяжемся с вами в ближайшее время." />
+    </div>
+  </div>
+</section>

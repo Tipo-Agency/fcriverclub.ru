@@ -1,0 +1,183 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import Marquee from '../components/Marquee.astro';
+import ZoneGrid from '../components/ZoneGrid.astro';
+import Levels from '../components/Levels.astro';
+import Offer from '../components/Offer.astro';
+import Faq from '../components/Faq.astro';
+import MapBlock from '../components/MapBlock.astro';
+import Final from '../components/Final.astro';
+import TeamStrip from '../components/TeamStrip.astro';
+import { site, facts, news } from '../data/site';
+import { faq } from '../data/faq';
+import heroImg from '../assets/photos/pool-indoor.jpg';
+import appImg from '../assets/photos/app.jpg';
+import lounge from '../assets/photos/lounge.jpg';
+
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+---
+<Layout title="River Club — премиальный фитнес-клуб с бассейном в Хабаровске" description="River Club на Советской, 1 к4: 5 000 м², три этажа фитнеса, закрытый и открытый бассейны, термальный комплекс с соляной сауной, детский клуб River Kids. Ежедневно 06:30–23:00." jsonld={[faqLd]}>
+  <section class="hero" data-hero aria-labelledby="hero-h">
+    <div class="hero-sticky">
+      <div class="hero-frame">
+        <div class="hero-slit">
+          <Photo src={heroImg} alt="Закрытый бассейн River Club" eager sizes="100vw" widths={[640, 1000, 1478]} />
+        </div>
+        <div class="hero-shade"></div>
+      </div>
+      <div class="hero-meta">
+        <span class="chip"><i></i>Открыто {site.hours.time}</span>
+        <span class="chip">{site.address.street}</span>
+      </div>
+      <div class="hero-copy">
+        <div class="wrap">
+          <span class="eyebrow" style="color:var(--aqua);margin-bottom:22px;display:inline-flex">River Club · Хабаровск</span>
+          <h1 class="display" id="hero-h">
+            <span class="ln" style="--i:0"><span>Премиальный</span></span>
+            <span class="ln" style="--i:1"><span>фитнес-клуб</span></span>
+            <span class="ln" style="--i:2"><span>с бассейном</span></span>
+          </h1>
+          <div class="hero-sub">
+            <p>Для самых требовательных: вода, термы, три этажа тренировок и крыша — в парковой зоне.</p>
+            <div class="hero-ctas">
+              <button class="btn" type="button" data-lead="hero">Получить предложение<Icon name="arrow" class="arr" /></button>
+              <a class="btn btn-ghost" href="/zones/">Смотреть клуб</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="hero-scroll" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <section class="sec-tight paper" aria-label="Клуб в цифрах">
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat" data-rise style="--d:0"><b>5 000<sup>м²</sup></b><span>для комфортных занятий</span></div>
+        <div class="stat" data-rise style="--d:1"><b>3</b><span>этажа фитнеса</span></div>
+        <div class="stat" data-rise style="--d:2"><b>2</b><span>бассейна: закрытый и открытый</span></div>
+        <div class="stat" data-rise style="--d:3"><b>06:30</b><span>до 23:00 каждый день, без выходных</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec paper" aria-labelledby="about-h" style="padding-top:clamp(40px,6vw,96px)">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div>
+          <span class="eyebrow" data-rise>О клубе</span>
+          <h2 class="h2" id="about-h" style="margin-top:20px" data-rise>Первый премиум-клуб Хабаровска, построенный с нуля</h2>
+        </div>
+        <p class="lead muted" data-rise>River Club — многофункциональный фитнес-центр премиум-класса с бассейном. Его построили с учётом многолетнего опыта ведущего оператора фитнес-клубов города.</p>
+      </div>
+      <ZoneGrid />
+    </div>
+  </section>
+
+  <Marquee items={['Бассейны', 'Термы', 'Соляная сауна', 'HOIST', 'Precor', 'Сайкл', 'Бойцовский клуб', 'Йога', 'Пилатес', 'River Kids', 'Крыша']} />
+
+  <Levels />
+
+  <section class="sec paper" aria-labelledby="facts-h">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div>
+          <span class="eyebrow" data-rise>Почему River</span>
+          <h2 class="h2" id="facts-h" style="margin-top:20px" data-rise>Десять причин остаться надолго</h2>
+        </div>
+        <div class="ph-round" data-rise data-drift><Photo src={lounge} alt="Зона отдыха с растениями и диванами" sizes="(min-width:900px) 40vw, 100vw" widths={[480, 800, 1200]} /></div>
+      </div>
+      <ol class="facts">
+        {facts.map((f, i) => <li data-rise style={`--d:${i % 2}`}><span>{String(i + 1).padStart(2, '0')}</span>{f}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <Offer />
+
+  <TeamStrip />
+
+  <section class="sec paper-2" aria-labelledby="app-h">
+    <div class="wrap app">
+      <div class="app-img" data-rise><Photo src={appImg} alt="Приложение River Fitness на экранах телефонов" sizes="(min-width:1000px) 46vw, 100vw" widths={[480, 800, 1240]} /></div>
+      <div>
+        <span class="eyebrow" data-rise>Приложение</span>
+        <h2 class="h2" id="app-h" style="margin-top:20px" data-rise>{site.app.name}</h2>
+        <ol class="app-feats" data-rise>{site.app.features.map((f) => <li>{f}</li>)}</ol>
+        <div class="stores" data-rise>
+          <a class="btn btn-dark" href={site.app.appStore} target="_blank" rel="noopener"><Icon name="apple" class="arr" />App Store</a>
+          <a class="btn btn-dark" href={site.app.googlePlay} target="_blank" rel="noopener"><Icon name="play" class="arr" />Google Play</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec paper" aria-labelledby="news-h">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div>
+          <span class="eyebrow" data-rise>Новости</span>
+          <h2 class="h2" id="news-h" style="margin-top:20px" data-rise>Клуб не стоит на месте</h2>
+        </div>
+        <p class="lead muted" data-rise>Последние обновления River Club.</p>
+      </div>
+      <div class="rows">
+        {news.map((n, i) => <div class="row" data-rise style={`--d:${i}`}><span class="k">{n.date}</span><span class="v">{n.title}</span></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec aqua" aria-labelledby="switch-h" style="padding:clamp(56px,7vw,104px) 0">
+    <div class="wrap switch">
+      <h2 class="h2" id="switch-h" data-rise>Занимаетесь в другом клубе?</h2>
+      <div data-rise>
+        <p class="lead">Оставьте заявку и получите персональное предложение.</p>
+        <button class="btn btn-dark" type="button" data-lead="switch" data-title="Персональное предложение" style="margin-top:24px">Получить предложение<Icon name="arrow" class="arr" /></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec paper" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div>
+          <span class="eyebrow" data-rise>Вопросы</span>
+          <h2 class="h2" id="faq-h" style="margin-top:20px" data-rise>Коротко о главном</h2>
+        </div>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <section class="sec paper-2" aria-labelledby="map-h">
+    <div class="wrap contact-grid">
+      <div>
+        <span class="eyebrow" data-rise>Как добраться</span>
+        <h2 class="h2" id="map-h" style="margin-top:20px" data-rise>Советская, 1 к4</h2>
+        <div class="rows" style="margin-top:40px" data-rise>
+          <div class="row"><span class="k">Адрес</span><span class="v">{site.address.full}</span></div>
+          <div class="row"><span class="k">Телефон</span><a class="v" href={site.phone.href} style="text-decoration:none" data-goal="phone_click">{site.phone.display}</a></div>
+          <div class="row"><span class="k">Часы</span><span class="v">{site.hours.days} {site.hours.time}, {site.hours.note}</span></div>
+          <div class="row"><span class="k">Парковка</span><span class="v">Выделенная, у клуба</span></div>
+        </div>
+      </div>
+      <div data-rise><MapBlock /></div>
+    </div>
+  </section>
+
+  <Final />
+</Layout>
+
+<style>
+  .ph-round { border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 10; background: var(--paper-2); }
+  .ph-round :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .facts { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line-l); counter-reset: none; }
+  .facts li { display: flex; gap: 20px; align-items: baseline; padding: clamp(18px, 2vw, 26px) 0; border-bottom: 1px solid var(--line-l); font-size: clamp(20px, 2vw, 30px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.15; }
+  .facts li span { flex: none; width: 2.4em; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: var(--green); }
+  @media (min-width: 900px) { .facts { grid-template-columns: 1fr 1fr; column-gap: clamp(32px, 4vw, 72px); } }
+  .switch { display: grid; gap: 24px; align-items: end; }
+  @media (min-width: 900px) { .switch { grid-template-columns: 1.3fr 1fr; gap: 48px; } }
+  .switch .lead { max-width: 28ch; }
+</style>

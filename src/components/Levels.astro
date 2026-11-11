@@ -1,0 +1,62 @@
+---
+// Фирменный блок River Club: клуб по уровням, от парка до крыши.
+// Каждая строка — плита аксонометрии; наведение (или нажатие на телефоне) поднимает плиту и показывает фото и зоны.
+// Порядок «вода ниже фитнеса» — схема уровней, а не поэтажный план: точную раскладку по этажам уточнить у клуба.
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import roof from '../assets/photos/roof.jpg';
+import gym from '../assets/photos/gym-treadmills.jpg';
+import pool from '../assets/photos/pool-indoor.jpg';
+import kids from '../assets/photos/kids-pool-2.jpg';
+import park from '../assets/photos/pool-outdoor.jpg';
+
+const levels = [
+  { id: 'roof', n: '05', name: 'Крыша', short: 'Загар и клубные вечеринки', tags: ['Зона загара', 'Шезлонги', 'Клубные вечеринки'], photo: roof, alt: 'Шезлонги на крыше клуба', href: '/zones/roof/' },
+  { id: 'fit', n: '04', name: 'Фитнес', short: '3 этажа тренировок', tags: ['HOIST и Precor', 'Кардио', 'Групповые', 'Сайкл', 'Бойцовский клуб', 'Йога и пилатес'], photo: gym, alt: 'Кардиозона тренажёрного зала', href: '/zones/gym/' },
+  { id: 'water', n: '03', name: 'Вода и термы', short: 'Бассейны и соляная сауна', tags: ['Закрытый бассейн', 'Открытый бассейн', 'Термальный комплекс', 'Соляная сауна'], photo: pool, alt: 'Закрытый бассейн клуба', href: '/zones/pools/' },
+  { id: 'kids', n: '02', name: 'River Kids', short: 'Детский клуб с 2 бассейнами', tags: ['Водные программы', 'Единоборства', 'Танцы', 'От 5 лет'], photo: kids, alt: 'Ребёнок учится плавать в детском бассейне', href: '/kids/' },
+  { id: 'park', n: '01', name: 'Парк', short: 'Парковая зона и парковка', tags: ['Расположение в парковой зоне', 'Выделенная парковка', 'Открытый бассейн'], photo: park, alt: 'Открытый бассейн во дворе клуба', href: '/contacts/' },
+];
+const first = 'water';
+---
+<section class="sec dark" data-levels aria-labelledby="levels-h">
+  <div class="wrap levels">
+    <div>
+      <span class="eyebrow" data-rise>Клуб по уровням</span>
+      <h2 class="h2" id="levels-h" style="margin-top:20px" data-rise>От парка<br />до крыши</h2>
+      <p class="lead muted" style="margin-top:22px" data-rise>5 000 м² и три этажа фитнеса. <span class="hide-touch">Наведите на уровень, чтобы заглянуть внутрь.</span></p>
+      <div class="lv-list" role="group" aria-label="Уровни клуба">
+        {levels.map((l, i) => (
+          <button class:list={['lv', { 'is-on': l.id === first }]} type="button" data-lv={l.id} aria-pressed={String(l.id === first)} aria-controls={`pane-${l.id}`} data-rise style={`--d:${i}`}>
+            <svg class="plate" viewBox="0 0 160 92" aria-hidden="true">
+              <g>
+                <path class="side" d="M4 40 L80 78 L80 88 L4 50 Z" />
+                <path class="side" d="M156 40 L80 78 L80 88 L156 50 Z" />
+                <path class="top" d="M80 2 L156 40 L80 78 L4 40 Z" />
+                <path class="lines" d={i === 0 ? 'M42 21 L118 59 M61 11.5 L137 49.5 M23 30.5 L99 68.5' : i === 1 ? 'M42 21 L118 59 M118 21 L42 59' : i === 2 ? 'M30 40 Q55 28 80 40 T130 40 M45 50 Q70 38 95 50 T140 46' : i === 3 ? 'M55 40 a25 12.5 0 1 0 50 0 a25 12.5 0 1 0 -50 0' : 'M30 40 l20 -6 l14 10 l22 -14 l16 8 l30 -2'} fill="none" />
+              </g>
+            </svg>
+            <span class="t"><b>{l.name}</b><small>{l.short}</small></span>
+            <span class="n">{l.n}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="lv-view" data-rise>
+      {levels.map((l) => (
+        <div class:list={['lv-pane', { 'is-on': l.id === first }]} id={`pane-${l.id}`} data-pane={l.id}>
+          <Photo src={l.photo} alt={l.alt} sizes="(min-width: 1000px) 46vw, 100vw" widths={[480, 800, 1200]} />
+          <div class="lv-cap">
+            <span class="eyebrow">Уровень {l.n}</span>
+            <h3>{l.name}</h3>
+            <ul class="tags">{l.tags.map((t) => <li>{t}</li>)}</ul>
+            <a class="link" href={l.href}>Подробнее<Icon name="arrow" class="arr" /></a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  @media (hover: none) { .hide-touch { display: none; } }
+</style>

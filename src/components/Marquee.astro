@@ -1,0 +1,8 @@
+---
+interface Props { items: string[]; class?: string }
+const { items, class: cls = 'aqua' } = Astro.props;
+const run = [...items, ...items];
+---
+<div class={`marquee ${cls}`} aria-hidden="true">
+  <div class="marquee-track">{run.map((t) => <span>{t}</span>)}</div>
+</div>

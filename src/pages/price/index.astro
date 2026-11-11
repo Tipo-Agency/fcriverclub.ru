@@ -1,0 +1,48 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Offer from '../../components/Offer.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import Final from '../../components/Final.astro';
+import { faq } from '../../data/faq';
+import { site } from '../../data/site';
+const crumbs = [{ name: 'Клубные карты', href: '/price/' }];
+// Цен на старом сайте нет. Здесь только то, что клуб сам пишет: предложение месяца, гостевые визиты, презентация.
+---
+<Layout title="Клубные карты и стоимость" description="Клубные карты River Club в Хабаровске: стоимость и условия подберёт менеджер. Предложение месяца, персональные условия при переходе из другого клуба, индивидуальная презентация." crumbs={crumbs}>
+  <PageHero title="Клубные карты" lead="Стоимость зависит от срока и набора услуг. Менеджер подберёт карту под ваш график и назовёт цену." crumbs={crumbs}>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px">
+      <button class="btn" type="button" data-lead="price-hero" data-title="Узнать стоимость">Узнать стоимость<Icon name="arrow" class="arr" /></button>
+      <a class="btn btn-ghost" href={site.phone.href} data-goal="phone_click">{site.phone.display}</a>
+    </div>
+  </PageHero>
+  <Offer id="offer" />
+  <section class="sec paper">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Как стать участником</span><h2 class="h2" style="margin-top:20px">Три способа начать</h2></div>
+      <div class="price-grid">
+        <div class="price-card" data-rise style="--d:0">
+          <span class="eyebrow">01</span>
+          <h3 class="h3">Презентация клуба</h3>
+          <p class="muted">Индивидуальная экскурсия: бассейны, термальный комплекс, залы и крыша. Узнаете обо всех возможностях клуба.</p>
+          <button class="btn" type="button" data-lead="price-tour" data-title="Записаться на презентацию">Записаться</button>
+        </div>
+        <div class="price-card" data-rise style="--d:1">
+          <span class="eyebrow">02</span>
+          <h3 class="h3">Предложение месяца</h3>
+          <p class="muted">Действующие условия на клубные карты. Стоимость уточните у менеджера.</p>
+          <button class="btn btn-dark" type="button" data-lead="price-offer" data-title="Узнать о предложении">Узнать условия</button>
+        </div>
+        <div class="price-card" data-rise style="--d:2">
+          <span class="eyebrow">03</span>
+          <h3 class="h3">Переход из другого клуба</h3>
+          <p class="muted">Занимаетесь в другом клубе? Оставьте заявку и получите персональное предложение.</p>
+          <button class="btn btn-dark" type="button" data-lead="price-switch" data-title="Персональное предложение">Получить предложение</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="sec paper-2"><div class="wrap"><div class="sec-head"><span class="eyebrow">Вопросы</span><h2 class="h2" style="margin-top:20px">О картах и визитах</h2></div><Faq items={faq.slice(0, 3)} /></div></section>
+  <Final title="Узнайте стоимость карты" text="Менеджер перезвонит, расскажет об условиях и пригласит на презентацию клуба." goal="Стоимость карты" />
+</Layout>

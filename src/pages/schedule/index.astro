@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import Final from '../../components/Final.astro';
+import { site } from '../../data/site';
+import appImg from '../../assets/photos/app.jpg';
+const crumbs = [{ name: 'Расписание', href: '/schedule/' }];
+---
+<Layout title="Расписание групповых тренировок" description="Актуальное расписание групповых тренировок River Club — в приложении River Fitness App: запись, отмена и напоминания. Расписание детского клуба River Kids." crumbs={crumbs}>
+  <PageHero title="Расписание" lead="Актуальное расписание групповых тренировок — в приложении River Fitness App. Там же запись и отмена в пару касаний." crumbs={crumbs} />
+  <section class="sec paper-2">
+    <div class="wrap app">
+      <div class="app-img" data-rise><Photo src={appImg} alt="Приложение River Fitness" sizes="(min-width:1000px) 46vw, 100vw" widths={[480, 800, 1240]} /></div>
+      <div>
+        <span class="eyebrow" data-rise>Взрослым</span>
+        <h2 class="h2" style="margin-top:20px" data-rise>{site.app.name}</h2>
+        <ol class="app-feats" data-rise>{site.app.features.map((f) => <li>{f}</li>)}</ol>
+        <div class="stores" data-rise>
+          <a class="btn btn-dark" href={site.app.appStore} target="_blank" rel="noopener"><Icon name="apple" class="arr" />App Store</a>
+          <a class="btn btn-dark" href={site.app.googlePlay} target="_blank" rel="noopener"><Icon name="play" class="arr" />Google Play</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="sec paper">
+    <div class="wrap sec-head split" style="margin:0">
+      <div>
+        <span class="eyebrow" data-rise>Детям</span>
+        <h2 class="h2" style="margin-top:20px" data-rise>Расписание River Kids</h2>
+      </div>
+      <div data-rise>
+        <p class="lead muted">Расписание детского клуба — отдельным файлом. Записаться на первое занятие можно по телефону или через заявку.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
+          <a class="btn btn-dark" href={site.kidsSchedule} target="_blank" rel="noopener">Открыть расписание<Icon name="arrow" class="arr" /></a>
+          <a class="btn btn-ghost" href="/kids/">Программы River Kids</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <Final />
+</Layout>

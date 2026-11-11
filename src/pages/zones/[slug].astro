@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import Final from '../../components/Final.astro';
+import { zones, zoneHref, type Zone } from '../../data/zones';
+
+export function getStaticPaths() {
+  return zones.filter((z) => !z.href).map((z) => ({ params: { slug: z.slug }, props: { zone: z } }));
+}
+const { zone } = Astro.props as { zone: Zone };
+const crumbs = [{ name: 'Зоны клуба', href: '/zones/' }, { name: zone.title, href: `/zones/${zone.slug}/` }];
+const others = zones.filter((z) => z.slug !== zone.slug);
+---
+<Layout title={`${zone.title} — фитнес-клуб в Хабаровске`} description={`${zone.lead} River Club, Хабаровск, ул. Советская, 1 к4.`} crumbs={crumbs}>
+  <PageHero title={zone.title} lead={zone.lead} crumbs={crumbs} photo={zone.photo} alt={zone.alt} eyebrow={`Зона ${zone.num}`} />
+  <section class="sec paper">
+    <div class="wrap zone-body">
+      <div>
+        <span class="eyebrow" data-rise>Что внутри</span>
+        <h2 class="h2" style="margin-top:20px" data-rise>{zone.short}</h2>
+        <ul class="points" style="margin-top:36px" data-rise>{zone.points.map((p) => <li>{p}</li>)}</ul>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:36px" data-rise>
+          <button class="btn btn-dark" type="button" data-lead={`zone-${zone.slug}`} data-title="Записаться на презентацию">Записаться на презентацию<Icon name="arrow" class="arr" /></button>
+          <a class="btn btn-ghost" href="/price/">Клубные карты</a>
+        </div>
+      </div>
+      <div class="gallery">
+        {zone.gallery.map((g) => <figure data-rise data-drift><Photo src={g.src} alt={g.alt} sizes="(min-width:1000px) 46vw, 100vw" widths={[480, 800, 1200]} /></figure>)}
+      </div>
+    </div>
+  </section>
+  <section class="sec-tight dark">
+    <div class="wrap">
+      <span class="eyebrow">Другие зоны</span>
+      <div class="other-zones" style="margin-top:24px">{others.map((z) => <a href={zoneHref(z)}>{z.title}</a>)}</div>
+    </div>
+  </section>
+  <Final />
+</Layout>
