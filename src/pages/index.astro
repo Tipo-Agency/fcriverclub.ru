@@ -1,183 +1,178 @@
 ---
+// Главная River Club: бежевый фон, зелёные бренда, плитка-шестигранник из знака.
+// Основа — прототип R01 «От парка до крыши». Стили: styles/home.css, движение: scripts/home.ts, 3D: scripts/tower.ts.
 import Layout from '../layouts/Layout.astro';
 import Photo from '../components/Photo.astro';
+import Mark from '../components/Mark.astro';
 import Icon from '../components/Icon.astro';
-import Marquee from '../components/Marquee.astro';
-import ZoneGrid from '../components/ZoneGrid.astro';
-import Levels from '../components/Levels.astro';
-import Offer from '../components/Offer.astro';
-import Faq from '../components/Faq.astro';
-import MapBlock from '../components/MapBlock.astro';
-import Final from '../components/Final.astro';
-import TeamStrip from '../components/TeamStrip.astro';
-import { site, facts, news } from '../data/site';
-import { faq } from '../data/faq';
-import heroImg from '../assets/photos/pool-indoor.jpg';
-import appImg from '../assets/photos/app.jpg';
-import lounge from '../assets/photos/lounge.jpg';
+import LeadForm from '../components/LeadForm.astro';
+import { site, facts } from '../data/site';
+import { zones, zoneHref } from '../data/zones';
+import { photos, levels, combs, numbers } from '../data/home';
+import '../styles/home.css';
 
-const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
+const href = (slug: string) => { const z = zones.find((x) => x.slug === slug); return z ? zoneHref(z) : '/zones/'; };
+// соты: 3–2–3 на компьютере, 2–1–2–1–2 на телефоне (координаты в полуширинах плитки и рядах)
+const deskPos = [[0, 0], [2, 0], [4, 0], [1, 1], [3, 1], [0, 2], [2, 2], [4, 2]];
+const mobPos = [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2], [1, 3], [0, 4], [2, 4]];
+const towerLevels = levels.map((l) => ({ id: l.id, n: l.n, name: l.id === 'fit' ? 'Фитнес' : l.name }));
 ---
-<Layout title="River Club — премиальный фитнес-клуб с бассейном в Хабаровске" description="River Club на Советской, 1 к4: 5 000 м², три этажа фитнеса, закрытый и открытый бассейны, термальный комплекс с соляной сауной, детский клуб River Kids. Ежедневно 06:30–23:00." jsonld={[faqLd]}>
-  <section class="hero" data-hero aria-labelledby="hero-h">
-    <div class="hero-sticky">
-      <div class="hero-frame">
-        <div class="hero-slit">
-          <Photo src={heroImg} alt="Закрытый бассейн River Club" eager sizes="100vw" widths={[640, 1000, 1478]} />
+<Layout light title="River Club — премиальный фитнес-клуб с бассейнами в Хабаровске" description="River Club на Советской, 1 к4: 5 000 м² в парковой зоне, три этажа фитнеса, закрытый и открытый бассейны, термы с соляной сауной, детский клуб River Kids и крыша. Ежедневно 06:30–23:00.">
+
+  <!-- 1. Первый экран: фото в шестиграннике знака, при прокрутке раскрывается во весь экран -->
+  <section class="hm-hero" data-hm-hero aria-labelledby="hm-h1">
+    <div class="hm-hero-stick">
+      <span class="hm-disc" aria-hidden="true"></span>
+      <Mark class="hm-bigmark" />
+      <div class="hm-hex" aria-hidden="false">
+        <Photo src={photos.poolOutdoor} alt="Открытый бассейн во дворе River Club" eager sizes="100vw" widths={[800, 1200, 1600]} />
+        <p class="hm-hex-cap"><b>Открытый бассейн</b><span>во дворе клуба, в парковой зоне</span></p>
+      </div>
+      <div class="hm-seal" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="hmsc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs><circle cx="100" cy="100" r="97" fill="#F7F2E7" /><circle cx="100" cy="100" r="92" fill="none" stroke="#0D4D4C" stroke-width="1.5" /><circle cx="100" cy="100" r="54" fill="none" stroke="#0D4D4C" stroke-width="1.5" /><text font-family="Oswald, sans-serif" font-size="15.5" letter-spacing="3.6" fill="#0D4D4C"><textPath href="#hmsc">RIVER CLUB · ХАБАРОВСК · 06:30–23:00 ·</textPath></text></svg><Mark class="hm-sealmk" /></div>
+      <div class="wrap hm-hero-copy">
+        <p class="hm-tag"><b>Хабаровск</b><span>Советская, 1 к4</span></p>
+        <h1 id="hm-h1" class="hm-h1"><span class="ln"><span>От парка</span></span><span class="ln"><span><em>до крыши</em></span></span></h1>
+        <p class="hm-sub">Премиальный фитнес-клуб: два бассейна, термы, зал HOIST и Precor, River Kids и крыша над городом.</p>
+        <div class="hm-cta">
+          <button class="hm-btn" type="button" data-lead="hero">Записаться на визит<Icon name="arrow" class="arr" /></button>
+          <a class="hm-tel" href={site.phone.href} data-goal="phone_click"><span>Позвонить</span>{site.phone.display}</a>
         </div>
-        <div class="hero-shade"></div>
       </div>
-      <div class="hero-meta">
-        <span class="chip"><i></i>Открыто {site.hours.time}</span>
-        <span class="chip">{site.address.street}</span>
-      </div>
-      <div class="hero-copy">
-        <div class="wrap">
-          <span class="eyebrow" style="color:var(--aqua);margin-bottom:22px;display:inline-flex">River Club · Хабаровск</span>
-          <h1 class="display" id="hero-h">
-            <span class="ln" style="--i:0"><span>Премиальный</span></span>
-            <span class="ln" style="--i:1"><span>фитнес-клуб</span></span>
-            <span class="ln" style="--i:2"><span>с бассейном</span></span>
-          </h1>
-          <div class="hero-sub">
-            <p>Для самых требовательных: вода, термы, три этажа тренировок и крыша — в парковой зоне.</p>
-            <div class="hero-ctas">
-              <button class="btn" type="button" data-lead="hero">Получить предложение<Icon name="arrow" class="arr" /></button>
-              <a class="btn btn-ghost" href="/zones/">Смотреть клуб</a>
-            </div>
+      <span class="hm-scroll" aria-hidden="true"><i></i>Листайте</span>
+    </div>
+  </section>
+
+  <!-- 2. Цифры -->
+  <section class="hm-nums" aria-label="Клуб в цифрах">
+    <div class="wrap hm-nums-row">
+      {numbers.map((n, i) => (
+        <div class="hm-num" data-rise style={`--d:${i}`}>
+          <b><span data-count={n.v || undefined}>{n.text}</span>{n.unit && <i>{n.unit}</i>}</b>
+          <span>{n.label}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3. От парка до крыши: липкий блок, уровни поднимаются по прокрутке -->
+  <section class="hm-lv" data-hm-levels aria-labelledby="hm-lv-h" style={`--n:${levels.length}`}>
+    <div class="hm-lv-stick">
+      <div class="wrap hm-lv-grid">
+        <div class="hm-lv-text">
+          <span class="hm-eyebrow" id="hm-lv-h">От парка до крыши</span>
+          <div class="hm-lv-names">
+            {levels.map((l, i) => (
+              <div class={`hm-lv-name${i === 0 ? ' is-on' : ''}`} data-lv-text={i}>
+                <span class="hm-lv-n">{l.n}<i>/ 0{levels.length}</i></span>
+                <h2>{l.name}</h2>
+                <p>{l.text}</p>
+                <ul class="hm-tags">{l.tags.map((t) => <li>{t}</li>)}</ul>
+              </div>
+            ))}
           </div>
+          <ol class="hm-lv-steps" aria-label="Уровни клуба">
+            {levels.map((l, i) => <li><button type="button" class={i === 0 ? 'is-on' : ''} data-lv-go={i}><i></i>{l.name}</button></li>)}
+          </ol>
+        </div>
+        <div class="hm-lv-vis">
+          <div class="hm-tower" data-tower data-levels={JSON.stringify(towerLevels)}>
+            <Mark class="hm-tower-fallback" />
+          </div>
+          <div class="hm-lv-photos">
+            {levels.map((l, i) => <div class={`hm-lv-ph${i === 0 ? ' is-on' : ''}`} data-lv-ph={i}><Photo src={l.photo} alt={l.alt} sizes="(min-width:1000px) 26vw, 80vw" widths={[480, 800, 1200]} /></div>)}
+          </div>
+          <span class="hm-lv-hint" aria-hidden="true">Покрутите клуб мышью</span>
         </div>
       </div>
-      <span class="hero-scroll" aria-hidden="true"></span>
+    </div>
+    <!-- телефон: уровни стопкой -->
+    <div class="wrap hm-lv-stack">
+      <span class="hm-eyebrow">Клуб по уровням</span>
+      <h2 class="hm-h2" style="margin:14px 0 28px">От парка до крыши</h2>
+      {[...levels].reverse().map((l) => (
+        <article class="hm-lv-card" data-rise>
+          <div class="hm-lv-card-ph"><Photo src={l.photo} alt={l.alt} sizes="40vw" widths={[480, 800]} /></div>
+          <div><span class="hm-lv-n">{l.n}</span><h3>{l.name}</h3><p>{l.text}</p></div>
+        </article>
+      ))}
     </div>
   </section>
 
-  <section class="sec-tight paper" aria-label="Клуб в цифрах">
-    <div class="wrap">
-      <div class="stats">
-        <div class="stat" data-rise style="--d:0"><b>5 000<sup>м²</sup></b><span>для комфортных занятий</span></div>
-        <div class="stat" data-rise style="--d:1"><b>3</b><span>этажа фитнеса</span></div>
-        <div class="stat" data-rise style="--d:2"><b>2</b><span>бассейна: закрытый и открытый</span></div>
-        <div class="stat" data-rise style="--d:3"><b>06:30</b><span>до 23:00 каждый день, без выходных</span></div>
+  <!-- 4. Зоны: соты из шестигранников знака -->
+  <section class="hm-zones" aria-labelledby="hm-z-h">
+    <div class="wrap hm-z-grid">
+      <div class="hm-z-text">
+        <span class="hm-eyebrow" data-rise>Зоны клуба</span>
+        <h2 class="hm-h2" id="hm-z-h" data-rise>Всё в одном клубе</h2>
+        <p class="hm-lead" data-rise>Восемь пространств на 5&nbsp;000 м². Наведите на соту, чтобы заглянуть внутрь.</p>
+        <ol class="hm-z-list" data-rise>
+          {combs.map((c, i) => <li><a href={href(c.slug)} data-comb-link={i}><span>{String(i + 1).padStart(2, '0')}</span>{c.title}<Icon name="arrow" class="arr" /></a></li>)}
+        </ol>
+      </div>
+      <div class="hm-combs" data-combs>
+        {combs.map((c, i) => (
+          <a class="hm-comb" href={href(c.slug)} data-comb={i} style={`--x:${deskPos[i][0]};--y:${deskPos[i][1]};--mx:${mobPos[i][0]};--my:${mobPos[i][1]};--d:${i}`}>
+            <Photo src={c.photo} alt={c.title} sizes="(min-width:1000px) 18vw, 44vw" widths={[400, 700]} />
+            <span class="hm-comb-in"><i>{String(i + 1).padStart(2, '0')}</i><b>{c.title}</b><small>{c.short}</small></span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
 
-  <section class="sec paper" aria-labelledby="about-h" style="padding-top:clamp(40px,6vw,96px)">
-    <div class="wrap">
-      <div class="sec-head split">
-        <div>
-          <span class="eyebrow" data-rise>О клубе</span>
-          <h2 class="h2" id="about-h" style="margin-top:20px" data-rise>Первый премиум-клуб Хабаровска, построенный с нуля</h2>
-        </div>
-        <p class="lead muted" data-rise>River Club — многофункциональный фитнес-центр премиум-класса с бассейном. Его построили с учётом многолетнего опыта ведущего оператора фитнес-клубов города.</p>
+  <!-- 5. О клубе: единственная тёмно-зелёная секция -->
+  <section class="hm-about" aria-labelledby="hm-about-h">
+    <Mark class="hm-about-mark" />
+    <div class="wrap hm-about-grid">
+      <div>
+        <span class="hm-eyebrow on-dark" data-rise>О клубе</span>
+        <h2 class="hm-h2" id="hm-about-h" data-rise>Первый премиум-клуб Хабаровска, построенный с нуля</h2>
+        <p class="hm-lead" data-rise>River Club — многофункциональный фитнес-центр с бассейном. Его построили с учётом многолетнего опыта ведущего оператора фитнес-клубов города.</p>
+        <div class="hm-about-ph" data-rise><Photo src={photos.lounge} alt="Зона отдыха с растениями и диванами" sizes="(min-width:1000px) 36vw, 90vw" widths={[480, 800, 1200]} /></div>
       </div>
-      <ZoneGrid />
-    </div>
-  </section>
-
-  <Marquee items={['Бассейны', 'Термы', 'Соляная сауна', 'HOIST', 'Precor', 'Сайкл', 'Бойцовский клуб', 'Йога', 'Пилатес', 'River Kids', 'Крыша']} />
-
-  <Levels />
-
-  <section class="sec paper" aria-labelledby="facts-h">
-    <div class="wrap">
-      <div class="sec-head split">
-        <div>
-          <span class="eyebrow" data-rise>Почему River</span>
-          <h2 class="h2" id="facts-h" style="margin-top:20px" data-rise>Десять причин остаться надолго</h2>
-        </div>
-        <div class="ph-round" data-rise data-drift><Photo src={lounge} alt="Зона отдыха с растениями и диванами" sizes="(min-width:900px) 40vw, 100vw" widths={[480, 800, 1200]} /></div>
-      </div>
-      <ol class="facts">
+      <ol class="hm-facts">
         {facts.map((f, i) => <li data-rise style={`--d:${i % 2}`}><span>{String(i + 1).padStart(2, '0')}</span>{f}</li>)}
       </ol>
     </div>
   </section>
 
-  <Offer />
+  <!-- 6. River Kids -->
+  <section class="hm-kids" aria-labelledby="hm-kids-h">
+    <div class="wrap hm-kids-grid">
+      <div class="hm-kids-ph" data-rise>
+        <div class="hx a" data-par="-6"><Photo src={photos.kids1} alt="Ребёнок с мамой в бассейне River Kids" sizes="(min-width:1000px) 32vw, 64vw" widths={[480, 800, 1200]} /></div>
+        <div class="hx b" data-par="8"><Photo src={photos.kids3} alt="Занятие в детском бассейне" sizes="(min-width:1000px) 24vw, 50vw" widths={[480, 800]} /></div>
+        <Mark class="hm-kids-mark" />
+      </div>
+      <div class="hm-kids-tx">
+        <span class="hm-eyebrow" data-rise>River Kids</span>
+        <h2 class="hm-h2" id="hm-kids-h" data-rise>Детский клуб с&nbsp;двумя бассейнами</h2>
+        <p class="hm-lead" data-rise>Программы от 5 лет: вода, единоборства, танцы. Пока дети занимаются, родители тренируются в клубе.</p>
+        <ul class="hm-tags big" data-rise><li>Водные программы</li><li>Единоборства</li><li>Танцы</li><li>Дни рождения</li></ul>
+        <div class="hm-cta" data-rise><a class="hm-btn" href="/kids/">Программы River Kids<Icon name="arrow" class="arr" /></a></div>
+      </div>
+    </div>
+  </section>
 
-  <TeamStrip />
-
-  <section class="sec paper-2" aria-labelledby="app-h">
-    <div class="wrap app">
-      <div class="app-img" data-rise><Photo src={appImg} alt="Приложение River Fitness на экранах телефонов" sizes="(min-width:1000px) 46vw, 100vw" widths={[480, 800, 1240]} /></div>
+  <!-- 7. Заявка -->
+  <section class="hm-visit" id="visit" aria-labelledby="hm-visit-h">
+    <div class="wrap hm-visit-grid">
       <div>
-        <span class="eyebrow" data-rise>Приложение</span>
-        <h2 class="h2" id="app-h" style="margin-top:20px" data-rise>{site.app.name}</h2>
-        <ol class="app-feats" data-rise>{site.app.features.map((f) => <li>{f}</li>)}</ol>
-        <div class="stores" data-rise>
-          <a class="btn btn-dark" href={site.app.appStore} target="_blank" rel="noopener"><Icon name="apple" class="arr" />App Store</a>
-          <a class="btn btn-dark" href={site.app.googlePlay} target="_blank" rel="noopener"><Icon name="play" class="arr" />Google Play</a>
-        </div>
+        <span class="hm-eyebrow" data-rise>Приходите</span>
+        <h2 class="hm-h2" id="hm-visit-h" data-rise>Запишитесь на&nbsp;визит</h2>
+        <p class="hm-lead" data-rise>Покажем все три этажа, бассейны и термы и подберём формат клубной карты. Стоимость уточните у менеджера.</p>
+        <ul class="hm-rows" data-rise>
+          <li><span>Адрес</span><b>{site.address.full}</b></li>
+          <li><span>Часы</span><b>{site.hours.days} {site.hours.time}, {site.hours.note}</b></li>
+          <li><span>Телефон</span><b><a href={site.phone.href} data-goal="phone_click">{site.phone.display}</a></b></li>
+          <li><span>Парковка</span><b>Выделенная, у клуба</b></li>
+        </ul>
       </div>
+      <div class="hm-form" data-rise><LeadForm title="Записаться на визит" text="Перезвоним в часы работы клуба и подберём время." block="home" id="home-form" button="Записаться" /></div>
     </div>
   </section>
-
-  <section class="sec paper" aria-labelledby="news-h">
-    <div class="wrap">
-      <div class="sec-head split">
-        <div>
-          <span class="eyebrow" data-rise>Новости</span>
-          <h2 class="h2" id="news-h" style="margin-top:20px" data-rise>Клуб не стоит на месте</h2>
-        </div>
-        <p class="lead muted" data-rise>Последние обновления River Club.</p>
-      </div>
-      <div class="rows">
-        {news.map((n, i) => <div class="row" data-rise style={`--d:${i}`}><span class="k">{n.date}</span><span class="v">{n.title}</span></div>)}
-      </div>
-    </div>
-  </section>
-
-  <section class="sec aqua" aria-labelledby="switch-h" style="padding:clamp(56px,7vw,104px) 0">
-    <div class="wrap switch">
-      <h2 class="h2" id="switch-h" data-rise>Занимаетесь в другом клубе?</h2>
-      <div data-rise>
-        <p class="lead">Оставьте заявку и получите персональное предложение.</p>
-        <button class="btn btn-dark" type="button" data-lead="switch" data-title="Персональное предложение" style="margin-top:24px">Получить предложение<Icon name="arrow" class="arr" /></button>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec paper" aria-labelledby="faq-h">
-    <div class="wrap">
-      <div class="sec-head split">
-        <div>
-          <span class="eyebrow" data-rise>Вопросы</span>
-          <h2 class="h2" id="faq-h" style="margin-top:20px" data-rise>Коротко о главном</h2>
-        </div>
-      </div>
-      <Faq items={faq} />
-    </div>
-  </section>
-
-  <section class="sec paper-2" aria-labelledby="map-h">
-    <div class="wrap contact-grid">
-      <div>
-        <span class="eyebrow" data-rise>Как добраться</span>
-        <h2 class="h2" id="map-h" style="margin-top:20px" data-rise>Советская, 1 к4</h2>
-        <div class="rows" style="margin-top:40px" data-rise>
-          <div class="row"><span class="k">Адрес</span><span class="v">{site.address.full}</span></div>
-          <div class="row"><span class="k">Телефон</span><a class="v" href={site.phone.href} style="text-decoration:none" data-goal="phone_click">{site.phone.display}</a></div>
-          <div class="row"><span class="k">Часы</span><span class="v">{site.hours.days} {site.hours.time}, {site.hours.note}</span></div>
-          <div class="row"><span class="k">Парковка</span><span class="v">Выделенная, у клуба</span></div>
-        </div>
-      </div>
-      <div data-rise><MapBlock /></div>
-    </div>
-  </section>
-
-  <Final />
 </Layout>
 
-<style>
-  .ph-round { border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 10; background: var(--paper-2); }
-  .ph-round :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .facts { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line-l); counter-reset: none; }
-  .facts li { display: flex; gap: 20px; align-items: baseline; padding: clamp(18px, 2vw, 26px) 0; border-bottom: 1px solid var(--line-l); font-size: clamp(20px, 2vw, 30px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.15; }
-  .facts li span { flex: none; width: 2.4em; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: var(--green); }
-  @media (min-width: 900px) { .facts { grid-template-columns: 1fr 1fr; column-gap: clamp(32px, 4vw, 72px); } }
-  .switch { display: grid; gap: 24px; align-items: end; }
-  @media (min-width: 900px) { .switch { grid-template-columns: 1.3fr 1fr; gap: 48px; } }
-  .switch .lead { max-width: 28ch; }
-</style>
+<script>
+  import '../scripts/home.ts';
+</script>

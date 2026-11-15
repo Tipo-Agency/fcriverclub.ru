@@ -38,7 +38,8 @@ function top(THREE: any, L: TowerLevel, i: number, o: TowerOpts) {
 
 export async function mountTower(host: HTMLElement, o: TowerOpts) {
   if (!hasGL()) return null;
-  const THREE: any = await import(/* @vite-ignore */ '/vendor/three.module.min.js');
+  const url = '/vendor/three.module.min.js';
+  const THREE: any = await import(/* @vite-ignore */ url);
   try { await document.fonts.load('600 100px Oswald'); } catch { /* шрифт не обязателен */ }
   const small = innerWidth < 760, live = !REDUCE && !small;
 
@@ -82,7 +83,7 @@ export async function mountTower(host: HTMLElement, o: TowerOpts) {
   new ResizeObserver(size).observe(host);
 
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-  let hover = -1, dragging = false, px = 0, rotT = tower.rotation.y, idle = 0;
+  let hover = -1, base = -1, dragging = false, px = 0, rotT = tower.rotation.y, idle = 0;
   const lifts = () => { slabs.forEach((s, i) => { s.grp.userData.target = hover < 0 ? 0 : i > hover ? 1.6 : i === hover ? 0.5 : 0; }); dirty = true; loop(); };
   const pick = (e: PointerEvent) => {
     const r = cv.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -94,9 +95,9 @@ export async function mountTower(host: HTMLElement, o: TowerOpts) {
   addEventListener('pointerup', () => { dragging = false; cv.style.cursor = 'grab'; });
   cv.addEventListener('pointermove', (e) => {
     if (dragging) { rotT += (e.clientX - px) * 0.008; px = e.clientX; loop(); return; }
-    if (e.pointerType === 'mouse') setHover(pick(e));
+    if (e.pointerType === 'mouse') { const i = pick(e); setHover(i < 0 ? base : i); }
   });
-  cv.addEventListener('pointerleave', () => setHover(-1));
+  cv.addEventListener('pointerleave', () => setHover(base));
 
   let visible = true, running = false;
   new IntersectionObserver((en) => { visible = en[0].isIntersecting; if (visible) loop(); }).observe(host);
@@ -105,12 +106,12 @@ export async function mountTower(host: HTMLElement, o: TowerOpts) {
     running = false;
     if (!visible) return;
     let moving = false;
-    if (live && !dragging && hover < 0 && ++idle > 60) rotT += 0.0024;
+    if (live && !dragging && ++idle > 60) rotT += 0.0018;
     const dr = rotT - tower.rotation.y; if (Math.abs(dr) > 1e-4) { tower.rotation.y += dr * 0.12; moving = true; }
     slabs.forEach((s) => { const u = s.grp.userData, d = u.target - u.lift; if (Math.abs(d) > 1e-3) { u.lift += d * 0.14; s.grp.position.y = u.base + u.lift; moving = true; } });
     if (moving || dirty) { renderer.render(scene, cam); dirty = false; }
     if (moving || live) loop();
   }
   size();
-  return { hover: setHover };
+  return { hover: setHover, select(i: number) { base = i; setHover(i); }, spin(d: number) { rotT += d; loop(); } };
 }
