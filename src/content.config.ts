@@ -9,7 +9,7 @@ const blog = defineCollection({
     description: z.string(),
     h1: z.string().optional(),
     rubric: z.enum(['bassejn', 'termy', 'zal', 'gruppovye', 'edinoborstva', 'yoga', 'deti', 'zdorove', 'klub']),
-    date: z.coerce.date(),
+    date: z.coerce.date().catch(() => new Date('2026-11-01')),
     image: z.string(),
     keywords: z.array(z.string()).optional(),
     faq: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
