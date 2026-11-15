@@ -9,8 +9,11 @@
   --deep: #072d2e;
   --green: #0d4d4c;
   --green-2: #135b59;
-  --paper: #f3efe7;
-  --paper-2: #e8e2d6;
+  --paper: #efe6d2;
+  --paper-2: #e4d8be;
+  --light: #f7f2e7;
+  --mid: #2e7b57;
+  --teal: #499d9c;
   --ink: #0a2a2b;
   --ink-soft: #4d6261;
   --ivory: #f3efe7;
@@ -21,6 +24,7 @@
   --line-d: rgb(243 239 231 / 0.16);
   --line-l: rgb(10 42 43 / 0.14);
   --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Oswald', 'Arial Narrow', sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   --gut: clamp(16px, 4vw, 56px);
@@ -112,6 +116,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .burger { display: none; }
 }
 @media (max-width: 480px) { .hdr .btn { display: none; } .burger { margin-left: auto; } }
+/* Светлая шапка (главная на бежевом) */
+.hdr-light .hdr { color: var(--deep); }
+.hdr-light .hdr.is-solid { background: rgb(239 230 210 / 0.94); box-shadow: 0 1px 0 var(--line-l); }
+.hdr-light .hdr .btn { --bg: var(--green); --fg: var(--light); }
+.hdr-light .hdr .btn::before { background: var(--deep); }
+.hdr-light .burger { background: rgb(7 45 46 / 0.08); }
+.hdr-light .nav a::after { background: var(--teal); }
 
 .menu { position: fixed; inset: 0; z-index: 60; background: var(--deep); color: var(--ivory); display: flex; flex-direction: column; padding: 20px var(--gut) 32px; opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s; overflow-y: auto; }
 .menu.is-open { opacity: 1; visibility: visible; }
