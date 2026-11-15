@@ -1,12 +1,42 @@
 ---
+// Все зоны клуба: соты и список с короткими описаниями.
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
-import ZoneGrid from '../../components/ZoneGrid.astro';
+import Combs from '../../components/Combs.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
 import Final from '../../components/Final.astro';
+import { zones, zoneHref } from '../../data/zones';
+import { combs, levels } from '../../data/home';
 const crumbs = [{ name: 'Зоны клуба', href: '/zones/' }];
+const items = combs.map((c) => { const z = zones.find((x) => x.slug === c.slug)!; return { title: c.title, short: c.short, photo: c.photo, href: zoneHref(z) }; });
 ---
-<Layout title="Зоны клуба: бассейны, термы, тренажёрный зал" description="Зоны River Club в Хабаровске: закрытый и открытый бассейны, термальный комплекс с соляной сауной, зал HOIST и Precor, сайкл, бойцовский клуб, йога и пилатес, крыша, River Kids." crumbs={crumbs}>
-  <PageHero title="Зоны клуба" lead="5 000 м² на трёх этажах фитнеса, вода и термы, детский клуб и крыша для загара." crumbs={crumbs} />
-  <section class="sec paper"><div class="wrap"><ZoneGrid /></div></section>
-  <Final />
+<Layout title="Зоны клуба: бассейны, термы, зал, студии, крыша" description="Все зоны River Club в Хабаровске: закрытый и открытый бассейны, термы с соляной сауной, зал HOIST и Precor, групповые и сайкл, бойцовский клуб, йога и пилатес, крыша, River Kids." crumbs={crumbs}>
+  <PageHero title="Зоны клуба" lead="5 000 м² и три этажа фитнеса: вода, тепло, сила, студии, крыша и детский клуб. Выберите зону, чтобы узнать подробнее." crumbs={crumbs} compact>
+    <div class="pg-btns"><button class="hm-btn" type="button" data-lead="zones-hero" data-title="Записаться на визит">Записаться на визит<Icon name="arrow" class="arr" /></button></div>
+  </PageHero>
+  <section class="pg-sec alt">
+    <div class="wrap hm-z-grid">
+      <div>
+        <span class="pg-eyebrow" data-rise>Восемь пространств</span>
+        <h2 class="pg-h2" data-rise>Всё в одном клубе</h2>
+        <ol class="hm-z-list" data-rise>{items.map((c, i) => <li><a href={c.href} data-comb-link={i}><span>{String(i + 1).padStart(2, '0')}</span>{c.title}<Icon name="arrow" class="arr" /></a></li>)}</ol>
+      </div>
+      <Combs items={items} />
+    </div>
+  </section>
+  <section class="pg-sec">
+    <div class="wrap">
+      <div class="pg-head"><span class="pg-eyebrow" data-rise>От парка до крыши</span><h2 class="pg-h2" data-rise>Клуб по уровням</h2></div>
+      <div class="bl-grid">
+        {[...levels].reverse().map((l) => (
+          <a class="bl-card" href={l.href} data-rise>
+            <div class="ph"><Photo src={l.photo} alt={l.alt} sizes="(min-width:1000px) 30vw, 90vw" widths={[480, 800, 1200]} /></div>
+            <span class="meta">Уровень {l.n}</span><b>{l.name}</b><p>{l.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Final goal="Зоны клуба" block="zones" />
 </Layout>

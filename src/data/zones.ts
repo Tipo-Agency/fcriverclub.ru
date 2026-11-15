@@ -1,20 +1,20 @@
 // Зоны клуба. Факты только с fcriverclub.ru: никаких размеров дорожек, количества тренажёров и цен.
 import type { ImageMetadata } from 'astro';
-import poolIndoor from '../assets/photos/pool-indoor.jpg';
-import poolOutdoor from '../assets/photos/pool-outdoor.jpg';
-import thermalPool from '../assets/photos/thermal-pool.jpg';
-import saltSauna from '../assets/photos/salt-sauna.jpg';
-import gymWeights from '../assets/photos/gym-weights.jpg';
-import gymCardio from '../assets/photos/gym-cardio.jpg';
-import gymTreadmills from '../assets/photos/gym-treadmills.jpg';
-import trainer from '../assets/photos/trainer.jpg';
-import studio from '../assets/photos/studio.jpg';
+import poolIndoor from '../assets/juicy/pool-indoor.jpg';
+import poolOutdoor from '../assets/juicy/pool-outdoor.jpg';
+import thermalPool from '../assets/juicy/thermal-pool.jpg';
+import saltSauna from '../assets/juicy/salt-sauna.jpg';
+import gymWeights from '../assets/juicy/gym-weights.jpg';
+import gymCardio from '../assets/juicy/gym-cardio.jpg';
+import gymTreadmills from '../assets/juicy/gym-treadmills.jpg';
+import trainer from '../assets/juicy/trainer.jpg';
+import studio from '../assets/juicy/studio.jpg';
 import dexbee from '../assets/photos/dexbee.jpg';
-import fight from '../assets/photos/fight.jpg';
-import pilates from '../assets/photos/pilates.jpg';
-import roof from '../assets/photos/roof.jpg';
-import lounge from '../assets/photos/lounge.jpg';
-import kidsPool from '../assets/photos/kids-pool-1.jpg';
+import fight from '../assets/juicy/fight.jpg';
+import pilates from '../assets/juicy/pilates.jpg';
+import roof from '../assets/juicy/roof.jpg';
+import lounge from '../assets/juicy/lounge.jpg';
+import kidsPool from '../assets/juicy/kids-pool-1.jpg';
 
 export interface Zone {
   slug: string;

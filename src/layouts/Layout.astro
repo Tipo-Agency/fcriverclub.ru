@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import '../styles/home.css';
+import '../styles/kit.css';
 import Mark from '../components/Mark.astro';
 import Icon from '../components/Icon.astro';
 import LeadDialog from '../components/LeadDialog.astro';
@@ -14,7 +16,7 @@ interface Props {
   crumbs?: { name: string; href: string }[];
   light?: boolean;
 }
-const { title, description, image = '/og.jpg', jsonld = [], crumbs = [], light = false } = Astro.props;
+const { title, description, image = '/og.jpg', jsonld = [], crumbs = [], light = true } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = SITE_URL + path;
 const fullTitle = path === '/' || `${title} | River Club`.length > 62 ? title : `${title} | River Club`;
@@ -139,7 +141,6 @@ const ld = [club, ...crumbLd, ...jsonld];
             </ul>
           </div>
         </div>
-        <p class="ftr-word" aria-hidden="true"><b>River</b> Club</p>
         <div class="ftr-bottom">
           <div class="ftr-legal">
             <span>© {year} {site.legal.name} · ИНН {site.legal.inn} · ОГРН {site.legal.ogrn}</span>
@@ -164,6 +165,7 @@ const ld = [club, ...crumbLd, ...jsonld];
     <LeadDialog />
     <script>
       import '../scripts/site.ts';
+      import '../scripts/combs.ts';
     </script>
   </body>
 </html>

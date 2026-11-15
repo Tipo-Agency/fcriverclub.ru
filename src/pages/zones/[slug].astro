@@ -1,41 +1,112 @@
 ---
+// Страница зоны: первый экран, о зоне, что внутри, кому подойдёт, время, галерея, тренеры, вопросы, статьи, другие зоны, заявка.
+import type { ImageMetadata } from 'astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Photo from '../../components/Photo.astro';
 import Icon from '../../components/Icon.astro';
+import Faq from '../../components/Faq.astro';
+import Combs from '../../components/Combs.astro';
 import Final from '../../components/Final.astro';
 import { zones, zoneHref, type Zone } from '../../data/zones';
+import { zonePages } from '../../data/zone-pages';
+import { combs as allCombs } from '../../data/home';
+import { posts, coverOf, rubrics } from '../../data/blog';
+import team from '../../data/trainers.json';
 
 export function getStaticPaths() {
   return zones.filter((z) => !z.href).map((z) => ({ params: { slug: z.slug }, props: { zone: z } }));
 }
 const { zone } = Astro.props as { zone: Zone };
+const p = zonePages[zone.slug];
 const crumbs = [{ name: 'Зоны клуба', href: '/zones/' }, { name: zone.title, href: `/zones/${zone.slug}/` }];
-const others = zones.filter((z) => z.slug !== zone.slug);
+const others = allCombs.filter((c) => c.slug !== zone.slug).slice(0, 7).map((c) => {
+  const z = zones.find((x) => x.slug === c.slug)!;
+  return { title: c.title, short: c.short, photo: c.photo, href: zoneHref(z) };
+});
+const related = (await posts()).filter((x) => x.data.rubric === p.rubric).slice(0, 3);
+const tphotos = import.meta.glob<{ default: ImageMetadata }>('../../assets/trainers/*.jpg', { eager: true });
+const trainers = p.team ? (team.find((g) => g.id === p.team)?.trainers ?? []).filter((t) => t.photo).slice(0, 4) : [];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) };
 ---
-<Layout title={`${zone.title} — фитнес-клуб в Хабаровске`} description={`${zone.lead} River Club, Хабаровск, ул. Советская, 1 к4.`} crumbs={crumbs}>
-  <PageHero title={zone.title} lead={zone.lead} crumbs={crumbs} photo={zone.photo} alt={zone.alt} eyebrow={`Зона ${zone.num}`} />
-  <section class="sec paper">
-    <div class="wrap zone-body">
+<Layout title={p.seoTitle} description={p.seoDesc} crumbs={crumbs} jsonld={[faqLd]} light>
+  <PageHero title={zone.title} lead={zone.lead} crumbs={crumbs} photo={p.hero} alt={p.heroAlt} eyebrow={`Зона ${zone.num}`}>
+    <div class="pg-btns">
+      <button class="hm-btn" type="button" data-lead={`zone-${zone.slug}`} data-title="Записаться на визит">Записаться на визит<Icon name="arrow" class="arr" /></button>
+      <a class="hm-tel" href="tel:+74212728292" data-goal="phone_click"><span>Позвонить</span>+7 (4212) 72-82-92</a>
+    </div>
+  </PageHero>
+
+  <section class="pg-sec">
+    <div class="wrap pg-intro">
       <div>
-        <span class="eyebrow" data-rise>Что внутри</span>
-        <h2 class="h2" style="margin-top:20px" data-rise>{zone.short}</h2>
-        <ul class="points" style="margin-top:36px" data-rise>{zone.points.map((p) => <li>{p}</li>)}</ul>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:36px" data-rise>
-          <button class="btn btn-dark" type="button" data-lead={`zone-${zone.slug}`} data-title="Записаться на презентацию">Записаться на презентацию<Icon name="arrow" class="arr" /></button>
-          <a class="btn btn-ghost" href="/price/">Клубные карты</a>
-        </div>
+        <span class="pg-eyebrow" data-rise>О зоне</span>
+        <h2 class="pg-h2" data-rise>{zone.short}</h2>
+        {p.intro.map((t) => <p class="pg-p" data-rise>{t}</p>)}
       </div>
-      <div class="gallery">
-        {zone.gallery.map((g) => <figure data-rise data-drift><Photo src={g.src} alt={g.alt} sizes="(min-width:1000px) 46vw, 100vw" widths={[480, 800, 1200]} /></figure>)}
+      <div data-rise>
+        <span class="pg-eyebrow">Что внутри</span>
+        <ul class="pg-inside" style="margin-top:22px">{p.inside.map((i) => <li>{i}</li>)}</ul>
       </div>
     </div>
   </section>
-  <section class="sec-tight dark">
+
+  <section class="pg-sec alt">
     <div class="wrap">
-      <span class="eyebrow">Другие зоны</span>
-      <div class="other-zones" style="margin-top:24px">{others.map((z) => <a href={zoneHref(z)}>{z.title}</a>)}</div>
+      <div class="pg-head"><span class="pg-eyebrow" data-rise>Кому подойдёт</span><h2 class="pg-h2" data-rise>Для какой цели</h2></div>
+      <div class="pg-cards">{p.forWhom.map((c, i) => <div class="pg-card" data-rise style={`--d:${i}`}><i>{String(i + 1).padStart(2, '0')}</i><b class="pg-h3">{c.t}</b><p>{c.d}</p></div>)}</div>
+      <div class="pg-time" style="margin-top:16px" data-rise><b>06:30–23:00</b><p>{p.time}</p><a class="pg-link" href="/schedule/">Расписание</a></div>
     </div>
   </section>
-  <Final />
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <div class="pg-head"><span class="pg-eyebrow" data-rise>Галерея</span><h2 class="pg-h2" data-rise>Как это выглядит</h2></div>
+      <div class:list={['pg-gallery', `n${p.gallery.length}`]}>{p.gallery.map((g) => <figure data-rise><Photo src={g.src} alt={g.alt} sizes="(min-width:1000px) 60vw, 100vw" widths={[480, 800, 1200, 1600]} /></figure>)}</div>
+    </div>
+  </section>
+
+  {trainers.length > 0 && (
+    <section class="pg-sec alt">
+      <div class="wrap">
+        <div class="pg-head split"><div><span class="pg-eyebrow" data-rise>Команда</span><h2 class="pg-h2" data-rise>Тренеры зоны</h2></div><a class="pg-link" href="/trainers/" data-rise>Все тренеры<Icon name="arrow" class="arr" /></a></div>
+        <div class="pg-team">{trainers.map((t) => (
+          <a class="pg-tm" href={`/trainers/#${t.id}`} data-rise>
+            <div class="pg-tm-ph"><Photo src={tphotos[`../../assets/trainers/${t.photo}.jpg`].default} alt={t.name} sizes="(min-width:1000px) 22vw, 45vw" widths={[320, 480, 720]} /></div>
+            <b>{t.name.split(' ').slice(0, 2).join(' ')}</b><span>{t.role}</span>
+          </a>
+        ))}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="pg-sec">
+    <div class="wrap pg-intro">
+      <div><span class="pg-eyebrow" data-rise>Вопросы</span><h2 class="pg-h2" data-rise>Коротко о главном</h2></div>
+      <div data-rise><Faq items={p.faq} /></div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="pg-sec alt">
+      <div class="wrap">
+        <div class="pg-head split"><div><span class="pg-eyebrow" data-rise>Блог</span><h2 class="pg-h2" data-rise>Полезно почитать</h2></div><a class="pg-link" href={`/blog/${p.rubric}/`} data-rise>Все статьи: {rubrics[p.rubric].name}<Icon name="arrow" class="arr" /></a></div>
+        <div class="bl-grid">{related.map((x) => (
+          <a class="bl-card" href={`/blog/${x.id}/`} data-rise>
+            <div class="ph"><Photo src={coverOf(x)} alt="" sizes="(min-width:1000px) 30vw, 90vw" widths={[480, 800]} /></div>
+            <span class="meta">{rubrics[x.data.rubric].name}</span><b>{x.data.h1 ?? x.data.title}</b><p>{x.data.description}</p>
+          </a>
+        ))}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="pg-sec">
+    <div class="wrap hm-z-grid">
+      <div><span class="pg-eyebrow" data-rise>Ещё в клубе</span><h2 class="pg-h2" data-rise>Другие зоны</h2><p class="pg-p" data-rise>Всё на 5&nbsp;000 м² в одном здании: от парка до крыши.</p><a class="pg-link" href="/zones/" style="margin-top:22px" data-rise>Все зоны<Icon name="arrow" class="arr" /></a></div>
+      <Combs items={others} />
+    </div>
+  </section>
+
+  <Final goal={`Зона: ${zone.title}`} block={`zone-${zone.slug}`} />
 </Layout>

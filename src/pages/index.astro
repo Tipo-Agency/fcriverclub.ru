@@ -9,7 +9,6 @@ import LeadForm from '../components/LeadForm.astro';
 import { site, facts } from '../data/site';
 import { zones, zoneHref } from '../data/zones';
 import { photos, levels, combs, numbers } from '../data/home';
-import '../styles/home.css';
 
 const href = (slug: string) => { const z = zones.find((x) => x.slug === slug); return z ? zoneHref(z) : '/zones/'; };
 // соты: 3–2–3 на компьютере, 2–1–2–1–2 на телефоне (координаты в полуширинах плитки и рядах)
@@ -24,9 +23,12 @@ const towerLevels = levels.map((l) => ({ id: l.id, n: l.n, name: l.id === 'fit' 
     <div class="hm-hero-stick">
       <span class="hm-disc" aria-hidden="true"></span>
       <Mark class="hm-bigmark" />
-      <div class="hm-hex" aria-hidden="false">
-        <Photo src={photos.poolOutdoor} alt="Открытый бассейн во дворе River Club" eager sizes="100vw" widths={[800, 1200, 1600]} />
-        <p class="hm-hex-cap"><b>Открытый бассейн</b><span>во дворе клуба, в парковой зоне</span></p>
+      <div class="hm-hexwrap" data-par="-4">
+        <div class="hm-hex">
+          <div class="hm-slide"><Photo src={photos.poolOutdoor} alt="Открытый бассейн во дворе River Club" eager sizes="(min-width:1000px) 44vw, 80vw" widths={[800, 1200, 1600]} /></div>
+          <div class="hm-slide"><Photo src={photos.poolIndoor} alt="Закрытый бассейн River Club" sizes="(min-width:1000px) 44vw, 80vw" widths={[800, 1200]} /></div>
+          <div class="hm-slide"><Photo src={photos.thermal} alt="Спа-бассейн термального комплекса" sizes="(min-width:1000px) 44vw, 80vw" widths={[800, 1200]} /></div>
+        </div>
       </div>
       <div class="hm-seal" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="hmsc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs><circle cx="100" cy="100" r="97" fill="#F7F2E7" /><circle cx="100" cy="100" r="92" fill="none" stroke="#0D4D4C" stroke-width="1.5" /><circle cx="100" cy="100" r="54" fill="none" stroke="#0D4D4C" stroke-width="1.5" /><text font-family="Oswald, sans-serif" font-size="15.5" letter-spacing="3.6" fill="#0D4D4C"><textPath href="#hmsc">RIVER CLUB · ХАБАРОВСК · 06:30–23:00 ·</textPath></text></svg><Mark class="hm-sealmk" /></div>
       <div class="wrap hm-hero-copy">
@@ -38,7 +40,6 @@ const towerLevels = levels.map((l) => ({ id: l.id, n: l.n, name: l.id === 'fit' 
           <a class="hm-tel" href={site.phone.href} data-goal="phone_click"><span>Позвонить</span>{site.phone.display}</a>
         </div>
       </div>
-      <span class="hm-scroll" aria-hidden="true"><i></i>Листайте</span>
     </div>
   </section>
 
@@ -54,9 +55,13 @@ const towerLevels = levels.map((l) => ({ id: l.id, n: l.n, name: l.id === 'fit' 
     </div>
   </section>
 
-  <!-- 3. От парка до крыши: липкий блок, уровни поднимаются по прокрутке -->
+  <!-- 3. От парка до крыши: липкий блок, уровни поднимаются по прокрутке; справа крупное фото уровня -->
   <section class="hm-lv" data-hm-levels aria-labelledby="hm-lv-h" style={`--n:${levels.length}`}>
     <div class="hm-lv-stick">
+      <div class="hm-lv-photos" aria-hidden="true">
+        {levels.map((l, i) => <div class={`hm-lv-ph${i === 0 ? ' is-on' : ''}`} data-lv-ph={i}><Photo src={l.photo} alt="" sizes="52vw" widths={[800, 1200, 1680]} /></div>)}
+      </div>
+      <div class="hm-tower" data-tower data-levels={JSON.stringify(towerLevels)}><Mark class="hm-tower-fallback" /></div>
       <div class="wrap hm-lv-grid">
         <div class="hm-lv-text">
           <span class="hm-eyebrow" id="hm-lv-h">От парка до крыши</span>
@@ -74,25 +79,17 @@ const towerLevels = levels.map((l) => ({ id: l.id, n: l.n, name: l.id === 'fit' 
             {levels.map((l, i) => <li><button type="button" class={i === 0 ? 'is-on' : ''} data-lv-go={i}><i></i>{l.name}</button></li>)}
           </ol>
         </div>
-        <div class="hm-lv-vis">
-          <div class="hm-tower" data-tower data-levels={JSON.stringify(towerLevels)}>
-            <Mark class="hm-tower-fallback" />
-          </div>
-          <div class="hm-lv-photos">
-            {levels.map((l, i) => <div class={`hm-lv-ph${i === 0 ? ' is-on' : ''}`} data-lv-ph={i}><Photo src={l.photo} alt={l.alt} sizes="(min-width:1000px) 26vw, 80vw" widths={[480, 800, 1200]} /></div>)}
-          </div>
-          <span class="hm-lv-hint" aria-hidden="true">Покрутите клуб мышью</span>
-        </div>
       </div>
     </div>
-    <!-- телефон: уровни стопкой -->
+    <!-- телефон: уровни стопкой, крупные фото -->
     <div class="wrap hm-lv-stack">
       <span class="hm-eyebrow">Клуб по уровням</span>
       <h2 class="hm-h2" style="margin:14px 0 28px">От парка до крыши</h2>
       {[...levels].reverse().map((l) => (
         <article class="hm-lv-card" data-rise>
-          <div class="hm-lv-card-ph"><Photo src={l.photo} alt={l.alt} sizes="40vw" widths={[480, 800]} /></div>
-          <div><span class="hm-lv-n">{l.n}</span><h3>{l.name}</h3><p>{l.text}</p></div>
+          <div class="hm-lv-card-ph"><Photo src={l.photo} alt={l.alt} sizes="92vw" widths={[480, 800, 1200]} /><span class="hm-lv-n">{l.n}</span></div>
+          <h3>{l.name}</h3><p>{l.text}</p>
+          <ul class="hm-tags">{l.tags.map((t) => <li>{t}</li>)}</ul>
         </article>
       ))}
     </div>
@@ -104,7 +101,7 @@ const towerLevels = levels.map((l) => ({ id: l.id, n: l.n, name: l.id === 'fit' 
       <div class="hm-z-text">
         <span class="hm-eyebrow" data-rise>Зоны клуба</span>
         <h2 class="hm-h2" id="hm-z-h" data-rise>Всё в одном клубе</h2>
-        <p class="hm-lead" data-rise>Восемь пространств на 5&nbsp;000 м². Наведите на соту, чтобы заглянуть внутрь.</p>
+        <p class="hm-lead" data-rise>Восемь пространств на 5&nbsp;000 м²: вода, тепло, сила, студии и крыша.</p>
         <ol class="hm-z-list" data-rise>
           {combs.map((c, i) => <li><a href={href(c.slug)} data-comb-link={i}><span>{String(i + 1).padStart(2, '0')}</span>{c.title}<Icon name="arrow" class="arr" /></a></li>)}
         </ol>

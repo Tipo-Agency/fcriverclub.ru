@@ -1,0 +1,110 @@
+---
+// Блог: /blog/ (+ /blog/page/N/), рубрики /blog/<рубрика>/ (+ /page/N/), статьи /blog/<slug>/.
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import Faq from '../../components/Faq.astro';
+import Final from '../../components/Final.astro';
+import { render } from 'astro:content';
+import { posts, rubrics, coverOf, fmtDate, readMin, type Post } from '../../data/blog';
+import { SITE_URL } from '../../data/site';
+
+const PER = 12;
+export async function getStaticPaths() {
+  const PER = 12;
+  const all = await posts();
+  const out: any[] = [];
+  const list = (base: string, items: Post[], rubric: string | null) => {
+    const pages = Math.max(1, Math.ceil(items.length / PER));
+    for (let n = 1; n <= pages; n++) out.push({ params: { path: (base + (n > 1 ? `/page/${n}` : '')).replace(/^\//, '') || undefined }, props: { kind: 'list', items: items.slice((n - 1) * PER, n * PER), n, pages, rubric, base } });
+  };
+  list('', all, null);
+  for (const r of Object.keys(rubrics)) { const items = all.filter((p) => p.data.rubric === r); if (items.length) list('/' + r, items, r); }
+  for (const p of all) {
+    const rel = all.filter((x) => x.data.rubric === p.data.rubric && x.id !== p.id).slice(0, 3);
+    out.push({ params: { path: p.id }, props: { kind: 'post', post: p, rel } });
+  }
+  return out;
+}
+const P = Astro.props as any;
+const all = await posts();
+const usedRubrics = Object.keys(rubrics).filter((r) => all.some((p) => p.data.rubric === r));
+const href = (base: string, n: number) => `/blog${base}${n > 1 ? `/page/${n}` : ''}/`;
+let post: Post | null = null, Content: any = null, headings: { depth: number; slug: string; text: string }[] = [];
+if (P.kind === 'post') { post = P.post; const r = await render(post!); Content = r.Content; headings = r.headings.filter((h) => h.depth === 2); }
+---
+{P.kind === 'list' ? (() => {
+  const r = P.rubric ? rubrics[P.rubric] : null;
+  const title = r ? r.name : 'Блог River Club';
+  const crumbs = [{ name: 'Блог', href: '/blog/' }, ...(r ? [{ name: r.name, href: `/blog/${P.rubric}/` }] : [])];
+  const seoT = (r ? `${r.name}: статьи и советы — блог River Club` : 'Блог о фитнесе, бассейне и здоровье — River Club, Хабаровск') + (P.n > 1 ? `, страница ${P.n}` : '');
+  const seoD = r ? `Статьи рубрики «${r.name}» в блоге фитнес-клуба River Club в Хабаровске. ${r.lead}` : 'Статьи фитнес-клуба River Club в Хабаровске: плавание, термы и соляная сауна, тренажёрный зал, групповые, йога, единоборства, детский спорт и здоровье.';
+  return (
+    <Layout title={seoT} description={seoD} crumbs={crumbs}>
+      <PageHero title={title} lead={r ? r.lead : 'Плавание, термы, тренировки, питание и детский спорт. Пишем просто и по делу.'} crumbs={crumbs} eyebrow={P.n > 1 ? `Страница ${P.n} из ${P.pages}` : 'Блог'} compact />
+      <section class="pg-sec alt">
+        <div class="wrap">
+          <nav class="bl-cats" aria-label="Рубрики">
+            <a class:list={[{ on: !P.rubric }]} href="/blog/">Все статьи</a>
+            {usedRubrics.map((k) => <a class:list={[{ on: P.rubric === k }]} href={`/blog/${k}/`}>{rubrics[k].name}</a>)}
+          </nav>
+          <div class="bl-grid">
+            {P.items.map((x: Post) => (
+              <a class="bl-card" href={`/blog/${x.id}/`}>
+                <div class="ph"><Photo src={coverOf(x)} alt="" sizes="(min-width:1000px) 30vw, (min-width:560px) 45vw, 92vw" widths={[480, 800]} /></div>
+                <span class="meta">{rubrics[x.data.rubric].name}<span aria-hidden="true">·</span>{fmtDate(x.data.date)}</span>
+                <b>{x.data.h1 ?? x.data.title}</b>
+                <p>{x.data.description}</p>
+              </a>
+            ))}
+          </div>
+          {P.pages > 1 && (
+            <nav class="pager" aria-label="Страницы">
+              {P.n > 1 && <a href={href(P.base, P.n - 1)} rel="prev" aria-label="Назад">←</a>}
+              {Array.from({ length: P.pages }, (_, i) => i + 1).map((n) => n === P.n ? <span class="on" aria-current="page">{n}</span> : <a href={href(P.base, n)}>{n}</a>)}
+              {P.n < P.pages && <a href={href(P.base, P.n + 1)} rel="next" aria-label="Вперёд">→</a>}
+            </nav>
+          )}
+        </div>
+      </section>
+      <Final goal="Блог" block="blog-list" />
+    </Layout>
+  );
+})() : (() => {
+  const d = post!.data, r = rubrics[d.rubric];
+  const crumbs = [{ name: 'Блог', href: '/blog/' }, { name: r.name, href: `/blog/${d.rubric}/` }, { name: d.h1 ?? d.title, href: `/blog/${post!.id}/` }];
+  const url = `${SITE_URL}/blog/${post!.id}/`;
+  const art = { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, datePublished: d.date.toISOString().slice(0, 10), dateModified: d.date.toISOString().slice(0, 10), inLanguage: 'ru', mainEntityOfPage: url, image: `${SITE_URL}/og.jpg`, author: { '@type': 'Organization', name: 'River Club' }, publisher: { '@type': 'Organization', name: 'River Club', logo: { '@type': 'ImageObject', url: `${SITE_URL}/media/river-logo.svg` } } };
+  const ld: any[] = [art];
+  if (d.faq?.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+  return (
+    <Layout title={d.title} description={d.description} crumbs={crumbs} jsonld={ld}>
+      <PageHero title={d.h1 ?? d.title} lead={d.description} crumbs={crumbs} eyebrow={`${r.name} · ${fmtDate(d.date)} · ${readMin(post!.body)} мин`} compact />
+      <section class="pg-sec" style="padding-top:0">
+        <div class="wrap">
+          <div class="art-cover"><Photo src={coverOf(post!)} alt={d.h1 ?? d.title} eager sizes="(min-width:1440px) 1360px, 100vw" widths={[640, 1000, 1400]} /></div>
+          <div class="art" style="margin-top:clamp(36px,4vw,64px)">
+            <article class="art-body"><Content /></article>
+            <aside class="art-side">
+              {headings.length > 2 && <nav class="art-toc" aria-label="Содержание"><b>Содержание</b><ol>{headings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
+              <div class="art-cta"><b>Приходите в River Club</b><p>Бассейны, термы, зал HOIST и Precor и River Kids на Советской, 1 к4. Ежедневно 06:30–23:00.</p><button class="hm-btn" type="button" data-lead={`blog-${post!.id}`} data-title="Записаться на визит">Записаться на визит</button>{r.zone && <a class="pg-link" href={r.zone} style="color:var(--aqua);justify-self:start">Подробнее о зоне</a>}</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+      {d.faq?.length ? <section class="pg-sec alt"><div class="wrap pg-intro"><div><span class="pg-eyebrow">Вопросы</span><h2 class="pg-h2">Коротко</h2></div><Faq items={d.faq} /></div></section> : null}
+      {P.rel.length ? (
+        <section class="pg-sec">
+          <div class="wrap">
+            <div class="pg-head split"><div><span class="pg-eyebrow">Блог</span><h2 class="pg-h2">Читайте также</h2></div><a class="pg-link" href={`/blog/${d.rubric}/`}>Все статьи рубрики<Icon name="arrow" class="arr" /></a></div>
+            <div class="bl-grid">{P.rel.map((x: Post) => (
+              <a class="bl-card" href={`/blog/${x.id}/`}><div class="ph"><Photo src={coverOf(x)} alt="" sizes="(min-width:1000px) 30vw, 90vw" widths={[480, 800]} /></div><span class="meta">{rubrics[x.data.rubric].name}</span><b>{x.data.h1 ?? x.data.title}</b><p>{x.data.description}</p></a>
+            ))}</div>
+          </div>
+        </section>
+      ) : null}
+      <Final goal="Блог: статья" block={`blog-${post!.id}`} />
+    </Layout>
+  );
+})()}

@@ -1,11 +1,9 @@
-// Главная: раскрытие шестигранника первого экрана, уровни «от парка до крыши» по прокрутке,
+// Главная: уровни «от парка до крыши» по прокрутке,
 // 3D-модель клуба, счётчики цифр, соты зон, лёгкий параллакс фото. Всё уважает prefers-reduced-motion.
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const desk = matchMedia('(min-width: 1000px)');
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-/* ---------- первый экран: --p 0…1 ---------- */
-const hero = document.querySelector<HTMLElement>('[data-hm-hero]');
 /* ---------- уровни ---------- */
 const lv = document.querySelector<HTMLElement>('[data-hm-levels]');
 const lvTexts = [...document.querySelectorAll<HTMLElement>('[data-lv-text]')];
@@ -32,11 +30,6 @@ const par = [...document.querySelectorAll<HTMLElement>('[data-par]')];
 
 function frame() {
   const vh = innerHeight;
-  if (hero && !reduce) {
-    const r = hero.getBoundingClientRect();
-    const span = hero.offsetHeight - vh;
-    hero.style.setProperty('--p', clamp(-r.top / (span * 0.82)).toFixed(4));
-  }
   if (lv && desk.matches && !reduce) {
     const r = lv.getBoundingClientRect();
     const span = lv.offsetHeight - vh;
@@ -94,18 +87,3 @@ const cio = new IntersectionObserver((es) => es.forEach((e) => {
 }), { threshold: 0.6 });
 counters.forEach((c) => cio.observe(c));
 
-/* ---------- соты: появление и связь со списком ---------- */
-const combs = document.querySelector<HTMLElement>('[data-combs]');
-if (combs) {
-  const zio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { combs.classList.add('is-in'); zio.disconnect(); } }, { threshold: 0.15 });
-  zio.observe(combs);
-  const tiles = [...combs.querySelectorAll<HTMLElement>('[data-comb]')];
-  const links = [...document.querySelectorAll<HTMLElement>('[data-comb-link]')];
-  const hot = (i: number) => { tiles.forEach((t, k) => t.classList.toggle('is-hot', k === i)); links.forEach((l, k) => l.classList.toggle('is-hot', k === i)); };
-  [...tiles, ...links].forEach((el) => {
-    const i = Number(el.dataset.comb ?? el.dataset.combLink);
-    el.addEventListener('mouseenter', () => hot(i));
-    el.addEventListener('mouseleave', () => hot(-1));
-    el.addEventListener('focus', () => hot(i));
-  });
-}

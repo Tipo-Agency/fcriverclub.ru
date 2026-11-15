@@ -1,19 +1,28 @@
 ---
+// Первый экран внутренних страниц в стиле главной: бежевый фон, заголовок Oswald слева,
+// фото в шестиграннике знака справа на бирюзовом круге. Без фото — крупный знак.
 import Photo from './Photo.astro';
+import Mark from './Mark.astro';
 import type { ImageMetadata } from 'astro';
-interface Props { title: string; lead?: string; crumbs?: { name: string; href: string }[]; photo?: ImageMetadata; alt?: string; eyebrow?: string }
-const { title, lead, crumbs = [], photo, alt = '', eyebrow } = Astro.props;
+interface Props { title: string; lead?: string; crumbs?: { name: string; href: string }[]; photo?: ImageMetadata; alt?: string; eyebrow?: string; compact?: boolean }
+const { title, lead, crumbs = [], photo, alt = '', eyebrow, compact = false } = Astro.props;
 ---
-<section class="phero">
-  <div class="wrap">
-    <nav class="crumbs" aria-label="Хлебные крошки">
-      <a href="/">Главная</a>
-      {crumbs.map((c, i) => (<><span aria-hidden="true">/</span>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}</>))}
-    </nav>
-    {eyebrow && <span class="eyebrow" style="margin-bottom:22px;display:inline-flex">{eyebrow}</span>}
-    <h1>{title}</h1>
-    {lead && <p class="lead">{lead}</p>}
-    <slot />
-    {photo && <div class="phero-media" data-drift><Photo src={photo} alt={alt} eager sizes="(min-width:1440px) 1360px, 100vw" widths={[640, 1000, 1400]} /></div>}
+<section class:list={['pg-hero', { 'is-compact': compact || !photo }]}>
+  <div class="wrap pg-hero-grid">
+    <div class="pg-hero-tx">
+      <nav class="crumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        {crumbs.map((c, i) => (<><span aria-hidden="true">/</span>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}</>))}
+      </nav>
+      {eyebrow && <span class="pg-eyebrow">{eyebrow}</span>}
+      <h1 class="pg-h1">{title}</h1>
+      {lead && <p class="pg-lead">{lead}</p>}
+      <slot />
+    </div>
+    <div class="pg-hero-vis" aria-hidden={photo ? undefined : 'true'}>
+      <span class="pg-disc"></span>
+      <Mark class="pg-mark" />
+      {photo && <div class="pg-hex"><Photo src={photo} alt={alt} eager sizes="(min-width:1000px) 40vw, 80vw" widths={[640, 1000, 1400]} /></div>}
+    </div>
   </div>
 </section>

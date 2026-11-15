@@ -62,10 +62,11 @@ export const facts = [
 
 export const nav = [
   { href: '/zones/', label: 'Зоны' },
-  { href: '/price/', label: 'Клубные карты' },
   { href: '/kids/', label: 'River Kids' },
   { href: '/trainers/', label: 'Тренеры' },
   { href: '/schedule/', label: 'Расписание' },
+  { href: '/price/', label: 'Клубные карты' },
+  { href: '/blog/', label: 'Блог' },
   { href: '/contacts/', label: 'Контакты' },
 ];
 
