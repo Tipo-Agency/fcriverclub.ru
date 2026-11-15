@@ -6,6 +6,11 @@ export const SITE_URL = ((import.meta.env.PUBLIC_SITE_URL as string | undefined)
 // Пока сайт — превью: все страницы закрыты от индексации. Перед запуском поставить false.
 export const PREVIEW = true;
 
+// Аналитика со старого сайта (снято с fcriverclub.ru на Тильде, docs/source/home.html):
+// Метрика 94603976 (там же подмена номера tag_phono.js: 72-82-92 → 290-30-82), Calltouch mod_id r2kmsp7t.
+// На превью выключено. Вебвизор и Google Search Console не подключаем.
+export const analytics = { on: !PREVIEW, ym: 94603976, ctMod: 'r2kmsp7t' };
+
 export const site = {
   name: 'River Club',
   fullName: 'Фитнес-клуб River Club',

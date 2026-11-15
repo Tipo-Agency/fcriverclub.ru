@@ -158,3 +158,11 @@
   .pg-cards, .bl-grid { grid-template-columns: 1fr; }
   .faq .a { padding-right: 0; }
 }
+
+/* старые заголовки и блоки — под тему главной */
+.h2, .h3 { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.005em; }
+.h2 { font-size: clamp(36px, 4.6vw, 72px); line-height: 0.95; }
+.offer-big { font-family: var(--display); font-weight: 500; letter-spacing: 0; }
+.mapbox, .map-load { background: var(--paper-2); color: var(--deep); }
+.map-load .pin { background: var(--green); color: var(--light); }
+.app-img { background: var(--paper-2); }

@@ -3,8 +3,10 @@
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function goal(name: string, params: Record<string, string> = {}) {
-  // TODO(Метрика): когда появится счётчик, отправлять ym(ID, 'reachGoal', name, params)
+// Цели как на сайте «Наутилус Южный»: lead, lead_open, tel_click, messenger_click (+ map_open, lead_fail)
+const GOALS: Record<string, string> = { phone_click: 'tel_click', wa_click: 'messenger_click' };
+function goal(raw: string, params: Record<string, string> = {}) {
+  const name = GOALS[raw] ?? raw;
   try {
     const ym = (window as any).ym;
     const id = Number(document.body.dataset.ym || 0);
@@ -111,6 +113,20 @@ function mask(v: string) {
   if (p.length > 8) o += '-' + p.slice(8, 10);
   return o;
 }
+// Calltouch API: заявка с сайта. siteId и sessionId берём у загруженного скрипта Calltouch.
+async function sendCalltouch(p: { name: string; phone: string; goal: string; block: string; page: string }) {
+  const mod = document.body.dataset.ct;
+  const ct = (window as any).ct;
+  if (!mod || !ct) throw new Error('calltouch off');
+  const params = ct('calltracking_params', mod) || {};
+  if (!params.siteId) throw new Error('calltouch not ready');
+  const body = new URLSearchParams({ fio: p.name, phoneNumber: digits(p.phone), subject: `Заявка с сайта: ${p.goal || p.block}`, requestUrl: location.href, sessionId: params.sessionId || '' });
+  const res = await fetch(`https://api.calltouch.ru/calls-service/RestAPI/requests/${params.siteId}/register/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body });
+  if (!res.ok) throw new Error('calltouch ' + res.status);
+}
+
+document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me"], a[href*="t.me"], a[href*="vk.com"]').forEach((a) => a.addEventListener('click', () => goal('messenger_click')));
+
 document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
   const opened = Date.now();
   const phone = form.querySelector<HTMLInputElement>('input[name=phone]')!;
@@ -146,13 +162,17 @@ document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
     };
     btn.disabled = true;
     try {
-      // TODO(заявки): адрес приёма заявок. Сейчас заглушка в scripts/serve.mjs, никуда не пересылает.
-      const res = await fetch('/api/lead/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error('fail');
+      if (document.body.dataset.preview) {
+        // Превью: заявка никуда не уходит, показываем благодарность
+        form.classList.add('is-done');
+        return;
+      }
+      // Заявка уходит в Calltouch (счётчик со старого сайта) и в цель Метрики «lead».
+      await sendCalltouch(payload);
       form.classList.add('is-done');
       goal('lead', { block: payload.block });
     } catch {
+      goal('lead_fail');
       msg.textContent = 'Не получилось отправить. Позвоните нам, пожалуйста.';
       msg.classList.add('is-err');
     } finally {

@@ -5,7 +5,7 @@ import '../styles/kit.css';
 import Mark from '../components/Mark.astro';
 import Icon from '../components/Icon.astro';
 import LeadDialog from '../components/LeadDialog.astro';
-import { site, nav, SITE_URL, PREVIEW } from '../data/site';
+import { site, nav, SITE_URL, PREVIEW, analytics } from '../data/site';
 import { zones, zoneHref } from '../data/zones';
 
 interface Props {
@@ -73,8 +73,10 @@ const ld = [club, ...crumbLd, ...jsonld];
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap" rel="stylesheet" />
     <script is:inline>document.documentElement.classList.add('js');</script>
     {ld.map((x) => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
+    {analytics.on && <script is:inline set:html={`(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(${analytics.ym},'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true});
+(function(w,d,n,c){w.CalltouchDataObject=n;w[n]=function(){w[n]['callbacks'].push(arguments)};if(!w[n]['callbacks']){w[n]['callbacks']=[]}w[n]['loaded']=false;if(typeof c!=='object'){c=[c]}w[n]['counters']=c;for(var i=0;i<c.length;i+=1){p(c[i])}function p(cId){var a=d.getElementsByTagName('script')[0],s=d.createElement('script'),i=function(){a.parentNode.insertBefore(s,a)};s.async=true;s.src='https://mod.calltouch.ru/init-min.js?id='+cId;i()}})(window,document,'ct','${analytics.ctMod}');`} />}
   </head>
-  <body class:list={[{ 'hdr-light': light }]}>
+  <body class:list={[{ 'hdr-light': light }]} data-ym={analytics.on ? analytics.ym : undefined} data-ct={analytics.on ? analytics.ctMod : undefined} data-preview={PREVIEW ? '1' : undefined}>
     <a class="skip" href="#main">К содержанию</a>
     <header class="hdr" data-hdr>
       <div class="wrap">

@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 
 // Старые адреса Тильды сохраняем: /police → /policy/, карточки детских программ → якорь на /kids/.
 const kids = JSON.parse(readFileSync(new URL('./src/data/kids-programs.json', import.meta.url), 'utf8'));
-const redirects = { '/police': '/policy/' };
+// Старые адреса сайта на Тильде → новые страницы (301 при выкладке через nginx, здесь страницы-редиректы)
+const redirects = { '/police': '/policy/', '/kids': '/kids/', '/fitness': '/zones/', '/spa': '/zones/thermal/', '/pool': '/zones/pools/', '/basseyn': '/zones/pools/', '/news': '/blog/', '/contacts': '/contacts/' };
 for (const p of kids) redirects[p.old] = `/kids/#${p.slug}`;
 
 export default defineConfig({

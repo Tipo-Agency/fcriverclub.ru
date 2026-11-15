@@ -1,14 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
 import { zones, zoneHref } from '../data/zones';
 ---
 <Layout title="Страница не найдена" description="Такой страницы нет на сайте River Club.">
-  <section class="phero" style="min-height:80svh">
-    <div class="wrap">
-      <p class="display thin" style="color:var(--aqua)">404</p>
-      <h1 style="margin-top:24px">Здесь ничего нет</h1>
-      <p class="lead" style="margin-top:22px">Возможно, страницу перенесли. Начните с главной или выберите зону клуба.</p>
-      <div class="other-zones" style="margin-top:36px"><a href="/">На главную</a>{zones.map((z) => <a href={zoneHref(z)}>{z.title}</a>)}</div>
-    </div>
-  </section>
+  <PageHero title="Здесь ничего нет" eyebrow="Ошибка 404" lead="Возможно, страницу перенесли. Начните с главной или выберите зону клуба." compact>
+    <div class="pg-btns"><a class="hm-btn" href="/">На главную<Icon name="arrow" class="arr" /></a><a class="pg-link" href="/blog/">Блог</a></div>
+    <ul class="hm-tags" style="margin-top:28px">{zones.map((z) => <li><a href={zoneHref(z)} style="text-decoration:none">{z.title}</a></li>)}</ul>
+  </PageHero>
 </Layout>
