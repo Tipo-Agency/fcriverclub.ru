@@ -1,6 +1,6 @@
 #!/bin/sh
 # Выложить превью River Club на river.uchetgram.ru (tipa-prod). Запуск: sh deploy/preview.sh
-# Один раз до первого запуска: в Cloudflare (зона uchetgram.ru) A-запись river → 217.199.252.14, DNS only;
+# Один раз до первого запуска: в DNS-зоне домена превью A-запись на сервер превью;
 # на сервере: cp deploy/nginx-preview.conf → /etc/nginx/sites-available/river.uchetgram.ru, ln -s в sites-enabled,
 # nginx -t && systemctl reload nginx && certbot --nginx -d river.uchetgram.ru
 set -e

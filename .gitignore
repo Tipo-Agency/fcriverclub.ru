@@ -4,3 +4,7 @@ dist/
 .DS_Store
 .local/
 *.log
+
+# Сырые снимки старого сайта на Тильде (копия в .local/source-dump/)
+docs/source/*.html
+docs/source/*.txt
